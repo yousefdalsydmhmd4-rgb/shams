@@ -3,244 +3,251 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RFID SMART DOOR - تحكم البوابة</title>
+  <title>RFID Smart Door - Web Serial</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     body {
       margin: 0;
       min-height: 100vh;
+      background: #0f172a;
+      color: #f8fafc;
       display: flex;
       justify-content: center;
       align-items: center;
-      background: #0f172a;
-      color: #f8fafc;
       padding: 20px;
     }
     .card {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: #1e293b;
+      border: 1px solid #334155;
       border-radius: 16px;
       padding: 24px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
     }
-    h1 { margin: 0 0 6px; font-size: 21px; text-align: center; }
-    .sub {
-      text-align: center;
-      color: #94a3b8;
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-    .status {
-      text-align: center;
-      padding: 10px;
-      border-radius: 10px;
-      background: #334155;
+    h1 { margin: 0 0 6px; font-size: 22px; text-align: center; }
+    .sub { margin: 0 0 18px; font-size: 13px; color: #94a3b8; text-align: center; }
+    .status-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
       margin-bottom: 16px;
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.7;
     }
-    .oled-box {
+    .oled-preview {
       background: #020617;
-      border: 1px solid #334155;
+      border: 1px solid #38bdf8;
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 16px;
       font-family: monospace;
+      direction: ltr;
+      text-align: left;
+      color: #7dd3fc;
       font-size: 13px;
-      color: #38bdf8;
-    }
-    .oled-title {
-      color: #64748b;
-      font-size: 11px;
-      margin-bottom: 6px;
-      font-family: Tahoma, Arial, sans-serif;
     }
     button {
       width: 100%;
-      padding: 13px;
+      padding: 12px 16px;
       border: none;
       border-radius: 10px;
       font-size: 15px;
       font-weight: bold;
       cursor: pointer;
       margin-bottom: 10px;
-      transition: 0.2s;
+      transition: opacity 0.2s;
     }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-connect { background: #3b82f6; color: #fff; }
-    .btn-open { background: #22c55e; color: #052e16; }
-    .btn-close { background: #ef4444; color: #fff; }
-    .uid-box {
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-connect { background: #2563eb; color: #fff; }
+    .btn-open { background: #16a34a; color: #fff; }
+    .btn-close { background: #dc2626; color: #fff; }
+    .btn-uid { background: #eab308; color: #0f172a; }
+    .uid-row {
       display: flex;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
     input {
       flex: 1;
-      padding: 11px;
+      padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid #475569;
       background: #0f172a;
-      color: #fff;
+      color: #f8fafc;
       font-size: 14px;
       direction: ltr;
-      text-align: left;
+      text-align: center;
     }
-    .btn-uid {
+    .uid-row button {
       width: auto;
-      padding: 11px 16px;
       margin-bottom: 0;
-      background: #eab308;
-      color: #1e293b;
+      padding: 11px 16px;
     }
     .hint {
       font-size: 12px;
-      color: #94a3b8;
-      margin-top: 6px;
+      color: #cbd5e1;
+      margin-top: 8px;
+      direction: ltr;
+      text-align: center;
+    }
+    .log {
+      margin-top: 14px;
+      background: #020617;
+      border-radius: 10px;
+      padding: 10px;
+      height: 110px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 12px;
+      direction: ltr;
+      text-align: left;
+      color: #cbd5e1;
+      white-space: pre-line;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>RFID SMART DOOR</h1>
-    <div class="sub">فتح البوابة بالكارنيه أو عبر كابل USB</div>
+    <p class="sub">تحكم مباشر عبر USB Serial بسرعة 9600</p>
 
-    <div id="status" class="status">الحالة: غير متصل بـ USB</div>
-
-    <div class="oled-box">
-      <div class="oled-title">حالة البوابة / شاشة OLED:</div>
-      <div id="oledLine1">SCAN YOUR CARD</div>
-      <div id="oledLine2">Door Locked (Servo: 0°)</div>
+    <div class="status-box" id="connectionStatus">
+      الحالة: غير متصل بالأردوينو
     </div>
 
-    <button id="connectBtn" class="btn-connect">اتصال بالأردوينو (USB Serial)</button>
-    <button id="openBtn" class="btn-open" disabled>فتح البوابة (OPEN - 90°)</button>
-    <button id="closeBtn" class="btn-close" disabled>قفل البوابة (CLOSE - 0°)</button>
+    <div class="oled-preview" id="oledPreview">
+      OLED: SCAN YOUR CARD | Door Locked (Servo: 0°)
+    </div>
 
-    <div class="uid-box">
-      <input
-        id="uidInput"
-        type="text"
-        value="04 6F 2A D2 5B 71 80"
-        placeholder="04 6F 2A D2 5B 71 80"
-      />
-      <button id="uidBtn" class="btn-uid" disabled>تحقق بالـ UID</button>
+    <button class="btn-connect" id="connectBtn">اتصال بالأردوينو (USB Serial)</button>
+    <button class="btn-open" id="openBtn" disabled>فتح البوابة (OPEN - 90°)</button>
+    <button class="btn-close" id="closeBtn" disabled>قفل البوابة (CLOSE - 0°)</button>
+
+    <div class="uid-row">
+      <input type="text" id="uidInput" value="FA 23 65 98" placeholder="Enter UID e.g. FA 23 65 98" />
+      <button class="btn-uid" id="verifyUidBtn" disabled>تحقق بالـ UID</button>
     </div>
-    <div class="hint">
-      الـ UID المصرح به في الكود: <strong>04 6F 2A D2 5B 71 80</strong>
-    </div>
+    <div class="hint">Authorized UID: FA 23 65 98</div>
+
+    <div class="log" id="logBox">Ready...</div>
   </div>
 
   <script>
-    const AUTHORIZED_UID = "046F2AD25B7180";
-    const BAUD_RATE = 9600;
-
     let port = null;
     let writer = null;
-    let resetTimer = null;
+    let reader = null;
+    let keepReading = false;
+    let readBuffer = "";
 
-    const statusEl = document.getElementById("status");
-    const oledLine1 = document.getElementById("oledLine1");
-    const oledLine2 = document.getElementById("oledLine2");
     const connectBtn = document.getElementById("connectBtn");
     const openBtn = document.getElementById("openBtn");
     const closeBtn = document.getElementById("closeBtn");
+    const verifyUidBtn = document.getElementById("verifyUidBtn");
     const uidInput = document.getElementById("uidInput");
-    const uidBtn = document.getElementById("uidBtn");
+    const connectionStatus = document.getElementById("connectionStatus");
+    const oledPreview = document.getElementById("oledPreview");
+    const logBox = document.getElementById("logBox");
 
-    function normalizeUID(raw) {
-      return raw
-        .replace(/0x/gi, "")
-        .replace(/[^0-9a-fA-F]/g, "")
-        .toUpperCase();
-    }
-
-    function updateLocalDisplay(line1, line2, autoResetMs = 0) {
-      oledLine1.textContent = line1;
-      oledLine2.textContent = line2;
-
-      if (resetTimer) {
-        clearTimeout(resetTimer);
-        resetTimer = null;
-      }
-
-      if (autoResetMs > 0) {
-        resetTimer = setTimeout(() => {
-          oledLine1.textContent = "SCAN YOUR CARD";
-          oledLine2.textContent = "Door Locked (Servo: 0°)";
-        }, autoResetMs);
-      }
+    function logMsg(text) {
+      const time = new Date().toLocaleTimeString();
+      logBox.textContent += `\n[${time}] ${text}`;
+      logBox.scrollTop = logBox.scrollHeight;
     }
 
     function setControlsEnabled(enabled) {
       openBtn.disabled = !enabled;
       closeBtn.disabled = !enabled;
-      uidBtn.disabled = !enabled;
+      verifyUidBtn.disabled = !enabled;
+    }
+
+    function updateOledFromSerial(line) {
+      if (line.includes("DOOR OPEN")) {
+        oledPreview.textContent = "OLED: ACCESS GRANTED | DOOR OPEN (Servo: 90°)";
+      } else if (line.includes("DOOR LOCKED")) {
+        oledPreview.textContent = "OLED: SCAN YOUR CARD | Door Locked (Servo: 0°)";
+      }
+    }
+
+    async function readSerialLoop() {
+      const decoder = new TextDecoder();
+      while (port && port.readable && keepReading) {
+        reader = port.readable.getReader();
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (value) {
+              readBuffer += decoder.decode(value, { stream: true });
+              const lines = readBuffer.split("\n");
+              readBuffer = lines.pop();
+              for (const line of lines) {
+                const clean = line.trim();
+                if (clean) {
+                  logMsg("UNO: " + clean);
+                  updateOledFromSerial(clean);
+                }
+              }
+            }
+          }
+        } catch (err) {
+          logMsg("Read error: " + err.message);
+        } finally {
+          reader.releaseLock();
+        }
+      }
     }
 
     async function sendCommand(cmd) {
-      if (!writer) return false;
-      try {
-        const encoder = new TextEncoder();
-        await writer.write(encoder.encode(cmd + "\n"));
-        return true;
-      } catch (err) {
-        statusEl.textContent = `خطأ في الإرسال: ${err.message}`;
-        return false;
+      if (!port || !port.writable) {
+        logMsg("Port is not writable.");
+        return;
       }
+      const encoder = new TextEncoder();
+      writer = port.writable.getWriter();
+      await writer.write(encoder.encode(cmd + "\n"));
+      writer.releaseLock();
+      logMsg("SENT: " + cmd);
     }
 
     connectBtn.addEventListener("click", async () => {
       if (!("serial" in navigator)) {
-        statusEl.textContent = "المتصفح لا يدعم Web Serial";
+        connectionStatus.textContent = "الحالة: المتصفح لا يدعم Web Serial API (استخدم Chrome أو Edge)";
         return;
       }
 
       try {
-        statusEl.textContent = "اختر منفذ الأردوينو (COM / USB)...";
         port = await navigator.serial.requestPort();
-        await port.open({ baudRate: BAUD_RATE });
-        writer = port.writable.getWriter();
+        await port.open({ baudRate: 9600 });
 
-        statusEl.textContent = "متصل بالأردوينو عبر USB";
-        updateLocalDisplay("SCAN YOUR CARD", "Door Locked (Servo: 0°)");
+        keepReading = true;
+        readSerialLoop();
+
+        connectionStatus.textContent = "الحالة: متصل بالأردوينو عبر USB (9600)";
+        connectBtn.textContent = "تم الاتصال بالأردوينو";
         setControlsEnabled(true);
+        logMsg("Connected to Arduino at 9600 baud.");
       } catch (err) {
-        statusEl.textContent = `تعذر الاتصال: ${err.message}`;
+        logMsg("Connection cancelled or failed: " + err.message);
       }
     });
 
     openBtn.addEventListener("click", async () => {
-      const ok = await sendCommand("OPEN");
-      if (ok) {
-        statusEl.textContent = "تم إرسال أمر الفتح عبر USB (ACCESS GRANTED)";
-        updateLocalDisplay("ACCESS GRANTED", "DOOR OPEN (Servo: 90°)", 2000);
-      }
+      await sendCommand("OPEN");
     });
 
     closeBtn.addEventListener("click", async () => {
-      const ok = await sendCommand("CLOSE");
-      if (ok) {
-        statusEl.textContent = "تم إرسال أمر القفل عبر USB (DOOR LOCKED)";
-        updateLocalDisplay("SCAN YOUR CARD", "Door Locked (Servo: 0°)");
-      }
+      await sendCommand("CLOSE");
     });
 
-    uidBtn.addEventListener("click", async () => {
-      const cleanUID = normalizeUID(uidInput.value);
-      if (!cleanUID) return;
-
-      const ok = await sendCommand(`UID:${cleanUID}`);
-      if (!ok) return;
-
-      if (cleanUID === AUTHORIZED_UID) {
-        statusEl.textContent = `UID صحيح (${cleanUID}) - تم فتح البوابة`;
-        updateLocalDisplay("ACCESS GRANTED", "DOOR OPEN (Servo: 90°)", 2000);
-      } else {
-        statusEl.textContent = `UID غير مصرح (${cleanUID}) - تم رفض الدخول`;
-        updateLocalDisplay("ACCESS DENIED", "DOOR LOCKED (Servo: 0°)", 2000);
+    verifyUidBtn.addEventListener("click", async () => {
+      const uidClean = uidInput.value.trim().toUpperCase().replace(/[^0-9A-F]/g, "");
+      if (!uidClean) {
+        logMsg("Please enter a valid HEX UID.");
+        return;
       }
+      await sendCommand("UID:" + uidClean);
     });
   </script>
 </body>
