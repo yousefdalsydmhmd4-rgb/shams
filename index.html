@@ -3,217 +3,280 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RFID Smart Door - Web Serial</title>
+  <title>منصة التحكم في البوابة الذكية | Smart Gate</title>
   <style>
-    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-    body {
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1f2937;
+      --border: #374151;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --success-hover: #059669;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 65%);
+      color: var(--text);
       min-height: 100vh;
-      background: #0f172a;
-      color: #f8fafc;
       display: flex;
       justify-content: center;
       align-items: center;
       padding: 20px;
     }
-    .card {
+
+    .dashboard {
       width: 100%;
-      max-width: 460px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     }
-    h1 { margin: 0 0 6px; font-size: 22px; text-align: center; }
-    .sub { margin: 0 0 18px; font-size: 13px; color: #94a3b8; text-align: center; }
-    .status-box {
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .badge.connected {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .gate-status-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .gate-status-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .gate-state {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #f87171;
+      transition: color 0.3s ease;
+    }
+
+    .gate-state.open {
+      color: #34d399;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s ease, opacity 0.2s ease;
+      color: white;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-connect {
+      background: var(--primary);
+      margin-bottom: 14px;
+    }
+
+    .btn-connect:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .btn-open {
+      background: var(--success);
+    }
+
+    .btn-open:hover:not(:disabled) {
+      background: var(--success-hover);
+    }
+
+    .btn-close {
+      background: var(--danger);
+    }
+
+    .btn-close:hover:not(:disabled) {
+      background: var(--danger-hover);
+    }
+
+    .log-section {
       background: #0f172a;
-      border: 1px solid #334155;
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      margin-bottom: 16px;
-      font-size: 14px;
-      line-height: 1.7;
     }
-    .oled-preview {
-      background: #020617;
-      border: 1px solid #38bdf8;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 16px;
-      font-family: monospace;
-      direction: ltr;
-      text-align: left;
-      color: #7dd3fc;
-      font-size: 13px;
-    }
-    button {
-      width: 100%;
-      padding: 12px 16px;
-      border: none;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-bottom: 10px;
-      transition: opacity 0.2s;
-    }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-connect { background: #2563eb; color: #fff; }
-    .btn-open { background: #16a34a; color: #fff; }
-    .btn-close { background: #dc2626; color: #fff; }
-    .btn-uid { background: #eab308; color: #0f172a; }
-    .uid-row {
+
+    .log-header {
       display: flex;
-      gap: 8px;
-      margin-top: 6px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
-    input {
-      flex: 1;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 14px;
-      direction: ltr;
-      text-align: center;
+
+    .clear-btn {
+      background: transparent;
+      border: none;
+      color: #60a5fa;
+      cursor: pointer;
+      font-size: 0.8rem;
     }
-    .uid-row button {
-      width: auto;
-      margin-bottom: 0;
-      padding: 11px 16px;
-    }
-    .hint {
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-top: 8px;
-      direction: ltr;
-      text-align: center;
-    }
-    .log {
-      margin-top: 14px;
-      background: #020617;
-      border-radius: 10px;
-      padding: 10px;
-      height: 110px;
+
+    .log-list {
+      list-style: none;
+      max-height: 150px;
       overflow-y: auto;
-      font-family: monospace;
-      font-size: 12px;
-      direction: ltr;
-      text-align: left;
-      color: #cbd5e1;
-      white-space: pre-line;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-list li {
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      color: #e5e7eb;
+    }
+
+    .log-time {
+      color: var(--muted);
+      font-size: 0.78rem;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>RFID SMART DOOR</h1>
-    <p class="sub">تحكم مباشر عبر USB Serial بسرعة 9600</p>
-
-    <div class="status-box" id="connectionStatus">
-      الحالة: غير متصل بالأردوينو
+  <div class="dashboard">
+    <div class="header">
+      <h1>نظام البوابة الذكية (RFID + Web)</h1>
+      <span id="connBadge" class="badge">غير متصل</span>
     </div>
 
-    <div class="oled-preview" id="oledPreview">
-      OLED: SCAN YOUR CARD | Door Locked (Servo: 0°)
+    <div class="gate-status-box">
+      <div class="gate-status-label">حالة البوابة الحالية</div>
+      <div id="gateState" class="gate-state">مغلقة (LOCKED)</div>
     </div>
 
-    <button class="btn-connect" id="connectBtn">اتصال بالأردوينو (USB Serial)</button>
-    <button class="btn-open" id="openBtn" disabled>فتح البوابة (OPEN - 90°)</button>
-    <button class="btn-close" id="closeBtn" disabled>قفل البوابة (CLOSE - 0°)</button>
+    <button id="connectBtn" class="btn btn-connect">ربط المنصة بالأردوينو (USB)</button>
 
-    <div class="uid-row">
-      <input type="text" id="uidInput" value="FA 23 65 98" placeholder="Enter UID e.g. FA 23 65 98" />
-      <button class="btn-uid" id="verifyUidBtn" disabled>تحقق بالـ UID</button>
+    <div class="controls-grid">
+      <button id="openBtn" class="btn btn-open" disabled>فتح البوابة</button>
+      <button id="closeBtn" class="btn btn-close" disabled>قفل البوابة</button>
     </div>
-    <div class="hint">Authorized UID: FA 23 65 98</div>
 
-    <div class="log" id="logBox">Ready...</div>
+    <div class="log-section">
+      <div class="log-header">
+        <span>سجل النشاط المباشر</span>
+        <button id="clearLogBtn" class="clear-btn">مسح السجل</button>
+      </div>
+      <ul id="logList" class="log-list">
+        <li>
+          <span>في انتظار الاتصال ببوردة Arduino UNO...</span>
+          <span class="log-time">--:--</span>
+        </li>
+      </ul>
+    </div>
   </div>
 
   <script>
     let port = null;
     let writer = null;
     let reader = null;
-    let keepReading = false;
-    let readBuffer = "";
 
-    const connectBtn = document.getElementById("connectBtn");
-    const openBtn = document.getElementById("openBtn");
-    const closeBtn = document.getElementById("closeBtn");
-    const verifyUidBtn = document.getElementById("verifyUidBtn");
-    const uidInput = document.getElementById("uidInput");
-    const connectionStatus = document.getElementById("connectionStatus");
-    const oledPreview = document.getElementById("oledPreview");
-    const logBox = document.getElementById("logBox");
+    const connectBtn = document.getElementById('connectBtn');
+    const openBtn = document.getElementById('openBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const connBadge = document.getElementById('connBadge');
+    const gateState = document.getElementById('gateState');
+    const logList = document.getElementById('logList');
+    const clearLogBtn = document.getElementById('clearLogBtn');
 
-    function logMsg(text) {
-      const time = new Date().toLocaleTimeString();
-      logBox.textContent += `\n[${time}] ${text}`;
-      logBox.scrollTop = logBox.scrollHeight;
+    function addLog(message) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${message}</span><span class="log-time">${timeStr}</span>`;
+      logList.prepend(li);
     }
 
-    function setControlsEnabled(enabled) {
-      openBtn.disabled = !enabled;
-      closeBtn.disabled = !enabled;
-      verifyUidBtn.disabled = !enabled;
-    }
-
-    function updateOledFromSerial(line) {
-      if (line.includes("DOOR OPEN")) {
-        oledPreview.textContent = "OLED: ACCESS GRANTED | DOOR OPEN (Servo: 90°)";
-      } else if (line.includes("DOOR LOCKED")) {
-        oledPreview.textContent = "OLED: SCAN YOUR CARD | Door Locked (Servo: 0°)";
+    function setGateUI(isOpen) {
+      if (isOpen) {
+        gateState.textContent = 'مفتوحة (OPEN)';
+        gateState.classList.add('open');
+      } else {
+        gateState.textContent = 'مغلقة (LOCKED)';
+        gateState.classList.remove('open');
       }
     }
 
-    async function readSerialLoop() {
-      const decoder = new TextDecoder();
-      while (port && port.readable && keepReading) {
-        reader = port.readable.getReader();
-        try {
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            if (value) {
-              readBuffer += decoder.decode(value, { stream: true });
-              const lines = readBuffer.split("\n");
-              readBuffer = lines.pop();
-              for (const line of lines) {
-                const clean = line.trim();
-                if (clean) {
-                  logMsg("UNO: " + clean);
-                  updateOledFromSerial(clean);
-                }
-              }
-            }
-          }
-        } catch (err) {
-          logMsg("Read error: " + err.message);
-        } finally {
-          reader.releaseLock();
-        }
-      }
-    }
+    clearLogBtn.addEventListener('click', () => {
+      logList.innerHTML = '';
+    });
 
-    async function sendCommand(cmd) {
-      if (!port || !port.writable) {
-        logMsg("Port is not writable.");
-        return;
-      }
-      const encoder = new TextEncoder();
-      writer = port.writable.getWriter();
-      await writer.write(encoder.encode(cmd + "\n"));
-      writer.releaseLock();
-      logMsg("SENT: " + cmd);
-    }
-
-    connectBtn.addEventListener("click", async () => {
-      if (!("serial" in navigator)) {
-        connectionStatus.textContent = "الحالة: المتصفح لا يدعم Web Serial API (استخدم Chrome أو Edge)";
+    connectBtn.addEventListener('click', async () => {
+      if (!('serial' in navigator)) {
+        alert('المتصفح لا يدعم Web Serial API. استخدم Google Chrome أو Microsoft Edge.');
         return;
       }
 
@@ -221,34 +284,80 @@
         port = await navigator.serial.requestPort();
         await port.open({ baudRate: 9600 });
 
-        keepReading = true;
+        writer = port.writable.getWriter();
+        connBadge.textContent = 'متصل (COM3)';
+        connBadge.classList.add('connected');
+        connectBtn.textContent = 'تم الاتصال بالأردوينو بنجاح';
+        connectBtn.disabled = true;
+        openBtn.disabled = false;
+        closeBtn.disabled = false;
+
+        addLog('تم الاتصال ببوردة Arduino UNO بنجاح');
         readSerialLoop();
-
-        connectionStatus.textContent = "الحالة: متصل بالأردوينو عبر USB (9600)";
-        connectBtn.textContent = "تم الاتصال بالأردوينو";
-        setControlsEnabled(true);
-        logMsg("Connected to Arduino at 9600 baud.");
       } catch (err) {
-        logMsg("Connection cancelled or failed: " + err.message);
+        addLog('خطأ في الاتصال: ' + err.message);
       }
     });
 
-    openBtn.addEventListener("click", async () => {
-      await sendCommand("OPEN");
-    });
-
-    closeBtn.addEventListener("click", async () => {
-      await sendCommand("CLOSE");
-    });
-
-    verifyUidBtn.addEventListener("click", async () => {
-      const uidClean = uidInput.value.trim().toUpperCase().replace(/[^0-9A-F]/g, "");
-      if (!uidClean) {
-        logMsg("Please enter a valid HEX UID.");
-        return;
+    async function sendCommand(charCmd, logText) {
+      if (!writer) return;
+      try {
+        const data = new TextEncoder().encode(charCmd);
+        await writer.write(data);
+        addLog(logText);
+      } catch (err) {
+        addLog('فشل إرسال الأمر: ' + err.message);
       }
-      await sendCommand("UID:" + uidClean);
+    }
+
+    openBtn.addEventListener('click', () => {
+      sendCommand('O', 'أمر من الويب: فتح البوابة');
+      setGateUI(true);
     });
+
+    closeBtn.addEventListener('click', () => {
+      sendCommand('C', 'أمر من الويب: قفل البوابة');
+      setGateUI(false);
+    });
+
+    // استقبال الرسائل الراجعة من الأردوينو (مثل تمرير الكارنيه)
+    async function readSerialLoop() {
+      const textDecoder = new TextDecoderStream();
+      port.readable.pipeTo(textDecoder.writable);
+      reader = textDecoder.readable.getReader();
+
+      let buffer = '';
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) {
+            buffer += value;
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+
+            for (const rawLine of lines) {
+              const line = rawLine.trim();
+              if (!line) continue;
+
+              if (line.startsWith('UID:')) {
+                addLog('تم مسح كارت RFID (' + line.replace('UID:', '').trim() + ')');
+              } else if (line === 'STATUS:GRANTED_RFID') {
+                setGateUI(true);
+                addLog('دخول مسموح بالكارنيه: تم فتح البوابة');
+              } else if (line === 'STATUS:DENIED_RFID') {
+                addLog('محاولة دخول مرفوضة: كارت غير مصرح به');
+              } else if (line === 'STATUS:CLOSED_AUTO') {
+                setGateUI(false);
+                addLog('تم إغلاق البوابة تلقائيًا');
+              }
+            }
+          }
+        }
+      } catch (err) {
+        addLog('انقطع الاتصال بالسيريال');
+      }
+    }
   </script>
 </body>
 </html>
