@@ -243,6 +243,7 @@
     let port = null;
     let writer = null;
     let reader = null;
+    let isSending = false;
 
     const connectBtn = document.getElementById('connectBtn');
     const openBtn = document.getElementById('openBtn');
@@ -285,7 +286,7 @@
         await port.open({ baudRate: 9600 });
 
         writer = port.writable.getWriter();
-        connBadge.textContent = 'متصل (COM3)';
+        connBadge.textContent = 'متصل';
         connBadge.classList.add('connected');
         connectBtn.textContent = 'تم الاتصال بالأردوينو بنجاح';
         connectBtn.disabled = true;
@@ -299,28 +300,31 @@
       }
     });
 
-    async function sendCommand(charCmd, logText) {
-      if (!writer) return;
+    async function sendCommand(charCmd, logText, openState) {
+      if (!writer || isSending) return;
+      isSending = true;
       try {
         const data = new TextEncoder().encode(charCmd);
         await writer.write(data);
+        setGateUI(openState);
         addLog(logText);
       } catch (err) {
         addLog('فشل إرسال الأمر: ' + err.message);
+      } finally {
+        setTimeout(() => {
+          isSending = false;
+        }, 250);
       }
     }
 
     openBtn.addEventListener('click', () => {
-      sendCommand('O', 'أمر من الويب: فتح البوابة');
-      setGateUI(true);
+      sendCommand('O', 'أمر من الويب: فتح البوابة', true);
     });
 
     closeBtn.addEventListener('click', () => {
-      sendCommand('C', 'أمر من الويب: قفل البوابة');
-      setGateUI(false);
+      sendCommand('C', 'أمر من الويب: قفل البوابة', false);
     });
 
-    // استقبال الرسائل الراجعة من الأردوينو (مثل تمرير الكارنيه)
     async function readSerialLoop() {
       const textDecoder = new TextDecoderStream();
       port.readable.pipeTo(textDecoder.writable);
