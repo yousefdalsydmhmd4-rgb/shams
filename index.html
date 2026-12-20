@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Subtitle Bar Studio</title>
+  <title>Subtitle Bar Studio - Mohamed Salah</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -117,7 +117,7 @@
       color: var(--sub-color, #ffffff);
       text-align: center;
       padding: 12px 18px;
-      font-size: var(--font-size, 24px);
+      font-size: var(--font-size, 44px);
       font-weight: 600;
       direction: ltr;
       pointer-events: none;
@@ -274,7 +274,7 @@
 </head>
 <body>
   <header>
-    <div class="brand">Subtitle Bar Studio</div>
+    <div class="brand">Subtitle Bar Studio — Mohamed Salah</div>
     <div class="actions">
       <label class="btn btn-blue">
         رفع فيديو (MP4/WebM)
@@ -295,8 +295,8 @@
 
       <div class="controls-grid">
         <label class="field">
-          <span>حجم الخط: <strong id="fontSizeVal">24px</strong></span>
-          <input id="fontSizeRange" type="range" min="16" max="52" value="24" />
+          <span>حجم الخط: <strong id="fontSizeVal">44px</strong></span>
+          <input id="fontSizeRange" type="range" min="16" max="56" value="44" />
         </label>
         <label class="field">
           <span>شفافية الشريط: <strong id="opacityVal">90%</strong></span>
@@ -351,12 +351,12 @@
 
   <script>
     const initialSubtitles = [
-      { start: 0.0, end: 5.2, text: "Hello, my name is Mohamed Salah Salem Mohamed Ali." },
-      { start: 5.2, end: 11.5, text: "I am a second-year student, Faculty of Computer Science and Artificial Intelligence." },
-      { start: 11.5, end: 16.0, text: "My role was the team leader." },
-      { start: 16.0, end: 21.8, text: "I organized the team, assigned tasks between members in the group project." },
-      { start: 21.8, end: 27.5, text: "I also worked preparing the video and designing the poster." },
-      { start: 27.5, end: 35.0, text: "In this project I learned communication, public speaking, presentation, and problem solving." }
+      { start: 0, end: 3, text: "Hello, my name is Mohamed Salah Salem Mohamed Ali." },
+      { start: 3, end: 7, text: "I am a second-year student, Faculty of Computer Science and Artificial Intelligence." },
+      { start: 7, end: 11, text: "My role was the team leader." },
+      { start: 11, end: 15, text: "I organized the team, assigned tasks between members in the group project." },
+      { start: 15, end: 20, text: "I also worked preparing the video and designing the poster." },
+      { start: 24, end: 30.3, text: "In this project I learned communication, public speaking, presentation, and problem solving." }
     ];
 
     let subtitles = structuredClone(initialSubtitles);
@@ -479,7 +479,7 @@
     }
 
     async function exportBurnedVideo() {
-      if (!video.src) {
+      if (!video.src && !video.srcObject) {
         statusNote.textContent = "ارفع فيديو أولاً أو شغّل العرض التجريبي.";
         return;
       }
@@ -552,7 +552,7 @@
 
         const activeText = getActiveSubtitle(t);
         if (activeText) {
-          const barHeight = Math.max(84, fs * 2.7);
+          const barHeight = Math.max(84, fs * 2.4);
           const barY = height - barHeight - bottomOffset;
 
           ctx.fillStyle = `rgba(0, 0, 0, ${op})`;
