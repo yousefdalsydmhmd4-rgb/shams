@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Subtitle Bar Studio - Mohamed Salah</title>
+  <title>Subtitle Bar Studio - Omar</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -274,13 +274,13 @@
 </head>
 <body>
   <header>
-    <div class="brand">Subtitle Bar Studio — Mohamed Salah</div>
+    <div class="brand">Subtitle Bar Studio — Omar (0:38)</div>
     <div class="actions">
       <label class="btn btn-blue">
         رفع فيديو (MP4/WebM)
         <input id="videoInput" type="file" accept="video/mp4,video/webm,video/*" hidden />
       </label>
-      <button id="demoBtn" type="button">عرض تجريبي (35ث)</button>
+      <button id="demoBtn" type="button">عرض تجريبي (38ث)</button>
       <button id="exportSrtBtn" type="button">تصدير .SRT</button>
       <button id="exportVideoBtn" class="btn-green" type="button">تحميل الفيديو بالترجمة</button>
     </div>
@@ -324,7 +324,7 @@
         </div>
       </div>
 
-      <div class="status-note" id="statusNote">ارفع الفيديو الخاص بك أو شغّل العرض التجريبي للمعاينة.</div>
+      <div class="status-note" id="statusNote">ارفع فيديو عمر (0:38) أو شغّل العرض التجريبي للمعاينة.</div>
     </section>
 
     <section class="card">
@@ -351,12 +351,14 @@
 
   <script>
     const initialSubtitles = [
-      { start: 0, end: 3, text: "Hello, my name is Mohamed Salah Salem Mohamed Ali." },
-      { start: 3, end: 7, text: "I am a second-year student, Faculty of Computer Science and Artificial Intelligence." },
-      { start: 7, end: 11, text: "My role was the team leader." },
-      { start: 11, end: 15, text: "I organized the team, assigned tasks between members in the group project." },
-      { start: 15, end: 20, text: "I also worked preparing the video and designing the poster." },
-      { start: 24, end: 30.3, text: "In this project I learned communication, public speaking, presentation, and problem solving." }
+      { start: 1.7, end: 4, text: "Hello, my name is Omar Mohammad elsayed mohamed shams eldeen" },
+      { start: 4, end: 7, text: "I am a student at Galala University" },
+      { start: 8, end: 10, text: "Computer Science, specific AI" },
+      { start: 11, end: 13, text: "My role in the project" },
+      { start: 14, end: 19, text: "is creating the survey and analyzing the collected data by Python." },
+      { start: 20, end: 22, text: "I use Python to design graphs" },
+      { start: 24, end: 26, text: "Recording the project video presentation." },
+      { start: 27, end: 38, text: "Through this project, I am gaining various skills, such as teamwork, data analysis, and problem-solving." }
     ];
 
     let subtitles = structuredClone(initialSubtitles);
@@ -450,12 +452,12 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "subtitles.srt";
+      a.download = "omar_subtitles.srt";
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    function createDemoCanvasStream(durationSec = 35) {
+    function createDemoCanvasStream(durationSec = 38) {
       const c = document.createElement("canvas");
       c.width = 1280;
       c.height = 720;
@@ -469,7 +471,7 @@
         ctx.fillStyle = "#e5e7eb";
         ctx.font = "bold 36px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(`Demo Video Preview (${elapsed.toFixed(1)}s / ${durationSec}s)`, c.width / 2, c.height / 2 - 40);
+        ctx.fillText(`Omar Demo Preview (${elapsed.toFixed(1)}s / ${durationSec}s)`, c.width / 2, c.height / 2 - 40);
         if (elapsed < durationSec) rafId = requestAnimationFrame(draw);
       };
       draw();
@@ -486,7 +488,7 @@
 
       const width = video.videoWidth || 1280;
       const height = video.videoHeight || 720;
-      const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 35;
+      const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 38;
 
       const canvas = document.createElement("canvas");
       canvas.width = width;
@@ -600,12 +602,12 @@
       const url = URL.createObjectURL(blob);
 
       manualDownloadLink.href = url;
-      manualDownloadLink.download = `subtitled_video.${ext}`;
+      manualDownloadLink.download = `omar_subtitled.${ext}`;
       manualDownloadLink.style.display = "inline-flex";
 
       const a = document.createElement("a");
       a.href = url;
-      a.download = `subtitled_video.${ext}`;
+      a.download = `omar_subtitled.${ext}`;
       a.click();
 
       exportMeta.textContent = `اكتمل التصدير (${ext.toUpperCase()}). إذا لم يبدأ التحميل تلقائياً اضغط على الزر الأخضر.`;
@@ -622,11 +624,11 @@
     });
 
     document.getElementById("demoBtn").addEventListener("click", () => {
-      const demoStream = createDemoCanvasStream(35);
+      const demoStream = createDemoCanvasStream(38);
       video.src = "";
       video.srcObject = demoStream;
       video.play().catch(() => {});
-      statusNote.textContent = "يعمل الآن على العرض التجريبي (35 ثانية).";
+      statusNote.textContent = "يعمل الآن على العرض التجريبي (38 ثانية).";
     });
 
     document.getElementById("addSubBtn").addEventListener("click", () => {
