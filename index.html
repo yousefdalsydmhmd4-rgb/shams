@@ -3,365 +3,568 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة التحكم في البوابة الذكية | Smart Gate</title>
+  <title>Subtitle Bar Studio</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --card: #1f2937;
-      --border: #374151;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --success-hover: #059669;
-      --danger: #ef4444;
-      --danger-hover: #dc2626;
-      --text: #f9fafb;
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1f2430;
+      --text: #f3f4f6;
       --muted: #9ca3af;
+      --border: #2c3240;
+      --accent: #3b82f6;
+      --green: #16a34a;
+      --danger: #dc2626;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
+    * { box-sizing: border-box; }
 
     body {
-      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 65%);
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
       display: flex;
-      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
-      padding: 20px;
-    }
-
-    .dashboard {
-      width: 100%;
-      max-width: 520px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-    }
-
-    .header {
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
+      padding: 14px 18px;
+      background: var(--panel);
       border-bottom: 1px solid var(--border);
     }
 
-    .header h1 {
-      font-size: 1.35rem;
+    .brand {
       font-weight: 700;
+      font-size: 18px;
     }
 
-    .badge {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.3);
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .badge.connected {
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.3);
-    }
-
-    .gate-status-box {
-      background: var(--card);
+    button, label.btn {
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .gate-status-label {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 8px;
-    }
-
-    .gate-state {
-      font-size: 1.8rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #f87171;
-      transition: color 0.3s ease;
-    }
-
-    .gate-state.open {
-      color: #34d399;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 14px 18px;
-      border: none;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 700;
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.2s ease, opacity 0.2s ease;
-      color: white;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .btn:active:not(:disabled) {
-      transform: scale(0.98);
-    }
+    button:hover, label.btn:hover { filter: brightness(1.1); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn-green { background: var(--green); border-color: var(--green); font-weight: 600; }
+    .btn-blue { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); }
 
-    .btn-connect {
-      background: var(--primary);
-      margin-bottom: 14px;
-    }
-
-    .btn-connect:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
-
-    .controls-grid {
+    main {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 22px;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1320px;
+      margin: 0 auto;
     }
 
-    .btn-open {
-      background: var(--success);
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
     }
 
-    .btn-open:hover:not(:disabled) {
-      background: var(--success-hover);
-    }
-
-    .btn-close {
-      background: var(--danger);
-    }
-
-    .btn-close:hover:not(:disabled) {
-      background: var(--danger-hover);
-    }
-
-    .log-section {
-      background: #0f172a;
+    .card {
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
     }
 
-    .log-header {
+    .stage-wrap {
+      position: relative;
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.85rem;
-      color: var(--muted);
+      justify-content: center;
     }
 
-    .clear-btn {
-      background: transparent;
-      border: none;
-      color: #60a5fa;
-      cursor: pointer;
-      font-size: 0.8rem;
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
 
-    .log-list {
-      list-style: none;
-      max-height: 150px;
-      overflow-y: auto;
-      font-size: 0.85rem;
+    .subtitle-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: var(--bar-bottom, 0px);
+      background: rgba(0, 0, 0, var(--bar-opacity, 0.9));
+      color: #fff;
+      text-align: center;
+      padding: 12px 18px;
+      font-size: var(--font-size, 24px);
+      font-weight: 600;
+      direction: ltr;
+      pointer-events: none;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .field {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-    }
-
-    .log-list li {
-      padding: 6px 10px;
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 6px;
-      display: flex;
-      justify-content: space-between;
-      color: #e5e7eb;
-    }
-
-    .log-time {
+      gap: 4px;
+      font-size: 13px;
       color: var(--muted);
-      font-size: 0.78rem;
+    }
+
+    .field input[type="range"] { width: 100%; }
+
+    .sub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 460px;
+      overflow: auto;
+      margin-top: 10px;
+    }
+
+    .sub-item {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 8px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 82px 82px 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .sub-item input {
+      width: 100%;
+      background: #10131a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+
+    .sub-item input.text-input { direction: ltr; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active { display: flex; }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: #0d1016;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.2s;
+    }
+
+    .status-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="dashboard">
-    <div class="header">
-      <h1>نظام البوابة الذكية (RFID + Web)</h1>
-      <span id="connBadge" class="badge">غير متصل</span>
+  <header>
+    <div class="brand">Subtitle Bar Studio</div>
+    <div class="actions">
+      <label class="btn btn-blue">
+        رفع فيديو (MP4/WebM)
+        <input id="videoInput" type="file" accept="video/mp4,video/webm,video/*" hidden />
+      </label>
+      <button id="demoBtn" type="button">عرض تجريبي (35ث)</button>
+      <button id="exportSrtBtn" type="button">تصدير .SRT</button>
+      <button id="exportVideoBtn" class="btn-green" type="button">تحميل الفيديو بالترجمة</button>
     </div>
+  </header>
 
-    <div class="gate-status-box">
-      <div class="gate-status-label">حالة البوابة الحالية</div>
-      <div id="gateState" class="gate-state">مغلقة (LOCKED)</div>
-    </div>
-
-    <button id="connectBtn" class="btn btn-connect">ربط المنصة بالأردوينو (USB)</button>
-
-    <div class="controls-grid">
-      <button id="openBtn" class="btn btn-open" disabled>فتح البوابة</button>
-      <button id="closeBtn" class="btn btn-close" disabled>قفل البوابة</button>
-    </div>
-
-    <div class="log-section">
-      <div class="log-header">
-        <span>سجل النشاط المباشر</span>
-        <button id="clearLogBtn" class="clear-btn">مسح السجل</button>
+  <main>
+    <section class="card">
+      <div class="stage-wrap" id="stage">
+        <video id="video" playsinline controls crossorigin="anonymous"></video>
+        <div class="subtitle-overlay" id="overlay"></div>
       </div>
-      <ul id="logList" class="log-list">
-        <li>
-          <span>في انتظار الاتصال ببوردة Arduino UNO...</span>
-          <span class="log-time">--:--</span>
-        </li>
-      </ul>
+
+      <div class="controls-grid">
+        <label class="field">
+          <span>حجم الخط: <strong id="fontSizeVal">24px</strong></span>
+          <input id="fontSizeRange" type="range" min="16" max="52" value="24" />
+        </label>
+        <label class="field">
+          <span>شفافية الشريط: <strong id="opacityVal">90%</strong></span>
+          <input id="opacityRange" type="range" min="20" max="100" value="90" />
+        </label>
+        <label class="field">
+          <span>الارتفاع من الأسفل: <strong id="bottomVal">0px</strong></span>
+          <input id="bottomRange" type="range" min="0" max="120" value="0" />
+        </label>
+      </div>
+
+      <div class="status-note" id="statusNote">ارفع الفيديو الخاص بك أو شغّل العرض التجريبي للمعاينة.</div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>الترجمة والتوقيتات (بالثواني)</strong>
+        <button id="addSubBtn" type="button">+ إضافة سطر</button>
+      </div>
+      <div class="sub-list" id="subList"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal">
+      <h3 style="margin:0 0 6px;">جاري دمج وتصدير الفيديو...</h3>
+      <div id="exportMeta" style="font-size:13px; color:var(--muted);">0% — الوقت المنقضي: 0s</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <a id="manualDownloadLink" class="btn btn-green" style="display:none; text-decoration:none;">إعادة التحميل اليدوي</a>
+        <button id="cancelExportBtn" class="btn-danger" type="button">إلغاء التصدير</button>
+        <button id="closeModalBtn" type="button" style="display:none;">إغلاق</button>
+      </div>
     </div>
   </div>
 
   <script>
-    let port = null;
-    let writer = null;
-    let reader = null;
-    let isSending = false;
+    const initialSubtitles = [
+      { start: 0.0, end: 5.2, text: "Hello, my name is Mohamed Salah Salem Mohamed Ali." },
+      { start: 5.2, end: 11.5, text: "I am a second-year student, Faculty of Computer Science and Artificial Intelligence." },
+      { start: 11.5, end: 16.0, text: "My role was the team leader." },
+      { start: 16.0, end: 21.8, text: "I organized the team, assigned tasks between members in the group project." },
+      { start: 21.8, end: 27.5, text: "I also worked preparing the video and designing the poster." },
+      { start: 27.5, end: 35.0, text: "In this project I learned communication, public speaking, presentation, and problem solving." }
+    ];
 
-    const connectBtn = document.getElementById('connectBtn');
-    const openBtn = document.getElementById('openBtn');
-    const closeBtn = document.getElementById('closeBtn');
-    const connBadge = document.getElementById('connBadge');
-    const gateState = document.getElementById('gateState');
-    const logList = document.getElementById('logList');
-    const clearLogBtn = document.getElementById('clearLogBtn');
+    let subtitles = structuredClone(initialSubtitles);
+    let uploadedVideoUrl = null;
+    let exportAbortController = null;
 
-    function addLog(message) {
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const li = document.createElement('li');
-      li.innerHTML = `<span>${message}</span><span class="log-time">${timeStr}</span>`;
-      logList.prepend(li);
+    const video = document.getElementById("video");
+    const overlay = document.getElementById("overlay");
+    const subList = document.getElementById("subList");
+    const statusNote = document.getElementById("statusNote");
+
+    const fontSizeRange = document.getElementById("fontSizeRange");
+    const opacityRange = document.getElementById("opacityRange");
+    const bottomRange = document.getElementById("bottomRange");
+
+    const exportModal = document.getElementById("exportModal");
+    const exportMeta = document.getElementById("exportMeta");
+    const progressFill = document.getElementById("progressFill");
+    const manualDownloadLink = document.getElementById("manualDownloadLink");
+    const cancelExportBtn = document.getElementById("cancelExportBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    function applyStyleVars() {
+      const fs = Number(fontSizeRange.value);
+      const op = Number(opacityRange.value) / 100;
+      const bt = Number(bottomRange.value);
+      document.documentElement.style.setProperty("--font-size", `${fs}px`);
+      document.documentElement.style.setProperty("--bar-opacity", op);
+      document.documentElement.style.setProperty("--bar-bottom", `${bt}px`);
+      document.getElementById("fontSizeVal").textContent = `${fs}px`;
+      document.getElementById("opacityVal").textContent = `${opacityRange.value}%`;
+      document.getElementById("bottomVal").textContent = `${bt}px`;
     }
 
-    function setGateUI(isOpen) {
-      if (isOpen) {
-        gateState.textContent = 'مفتوحة (OPEN)';
-        gateState.classList.add('open');
-      } else {
-        gateState.textContent = 'مغلقة (LOCKED)';
-        gateState.classList.remove('open');
-      }
+    function getActiveSubtitle(t) {
+      return subtitles.find(s => t >= s.start && t <= s.end)?.text || "";
     }
 
-    clearLogBtn.addEventListener('click', () => {
-      logList.innerHTML = '';
-    });
+    function renderOverlay() {
+      const active = getActiveSubtitle(video.currentTime || 0);
+      overlay.textContent = active;
+      overlay.style.opacity = active ? "1" : "0";
+    }
 
-    connectBtn.addEventListener('click', async () => {
-      if (!('serial' in navigator)) {
-        alert('المتصفح لا يدعم Web Serial API. استخدم Google Chrome أو Microsoft Edge.');
+    function renderSubList() {
+      subList.innerHTML = "";
+      subtitles.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "sub-item";
+        row.innerHTML = `
+          <input type="number" step="0.1" value="${item.start}" title="البداية" />
+          <input type="number" step="0.1" value="${item.end}" title="النهاية" />
+          <input type="text" class="text-input" value="${item.text.replace(/"/g, "&quot;")}" />
+          <button type="button" title="حذف">✕</button>
+        `;
+        const [startInp, endInp, textInp, delBtn] = row.children;
+        startInp.addEventListener("change", () => { subtitles[idx].start = parseFloat(startInp.value) || 0; renderOverlay(); });
+        endInp.addEventListener("change", () => { subtitles[idx].end = parseFloat(endInp.value) || 0; renderOverlay(); });
+        textInp.addEventListener("input", () => { subtitles[idx].text = textInp.value; renderOverlay(); });
+        delBtn.addEventListener("click", () => { subtitles.splice(idx, 1); renderSubList(); renderOverlay(); });
+        subList.appendChild(row);
+      });
+    }
+
+    function formatSrtTime(sec) {
+      const clamped = Math.max(0, sec);
+      const h = String(Math.floor(clamped / 3600)).padStart(2, "0");
+      const m = String(Math.floor((clamped % 3600) / 60)).padStart(2, "0");
+      const s = String(Math.floor(clamped % 60)).padStart(2, "0");
+      const ms = String(Math.floor((clamped % 1) * 1000)).padStart(3, "0");
+      return `${h}:${m}:${s},${ms}`;
+    }
+
+    function exportSrt() {
+      const srt = subtitles
+        .map((s, i) => `${i + 1}\n${formatSrtTime(s.start)} --> ${formatSrtTime(s.end)}\n${s.text}\n`)
+        .join("\n");
+      const blob = new Blob([srt], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "subtitles.srt";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function createDemoCanvasStream(durationSec = 35) {
+      const c = document.createElement("canvas");
+      c.width = 1280;
+      c.height = 720;
+      const ctx = c.getContext("2d");
+      const start = performance.now();
+      let rafId;
+      const draw = () => {
+        const elapsed = (performance.now() - start) / 1000;
+        ctx.fillStyle = "#181d28";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = "#e5e7eb";
+        ctx.font = "bold 36px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`Demo Video Preview (${elapsed.toFixed(1)}s / ${durationSec}s)`, c.width / 2, c.height / 2 - 40);
+        if (elapsed < durationSec) rafId = requestAnimationFrame(draw);
+      };
+      draw();
+      const stream = c.captureStream(30);
+      stream.stopDemo = () => cancelAnimationFrame(rafId);
+      return stream;
+    }
+
+    async function exportBurnedVideo() {
+      if (!video.src) {
+        statusNote.textContent = "ارفع فيديو أولاً أو شغّل العرض التجريبي.";
         return;
       }
 
+      const width = video.videoWidth || 1280;
+      const height = video.videoHeight || 720;
+      const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 35;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      const canvasStream = canvas.captureStream(30);
+      let audioTracks = [];
+
       try {
-        port = await navigator.serial.requestPort();
-        await port.open({ baudRate: 9600 });
-
-        writer = port.writable.getWriter();
-        connBadge.textContent = 'متصل';
-        connBadge.classList.add('connected');
-        connectBtn.textContent = 'تم الاتصال بالأردوينو بنجاح';
-        connectBtn.disabled = true;
-        openBtn.disabled = false;
-        closeBtn.disabled = false;
-
-        addLog('تم الاتصال ببوردة Arduino UNO بنجاح');
-        readSerialLoop();
-      } catch (err) {
-        addLog('خطأ في الاتصال: ' + err.message);
-      }
-    });
-
-    async function sendCommand(charCmd, logText, openState) {
-      if (!writer || isSending) return;
-      isSending = true;
-      try {
-        const data = new TextEncoder().encode(charCmd);
-        await writer.write(data);
-        setGateUI(openState);
-        addLog(logText);
-      } catch (err) {
-        addLog('فشل إرسال الأمر: ' + err.message);
-      } finally {
-        setTimeout(() => {
-          isSending = false;
-        }, 250);
-      }
-    }
-
-    openBtn.addEventListener('click', () => {
-      sendCommand('O', 'أمر من الويب: فتح البوابة', true);
-    });
-
-    closeBtn.addEventListener('click', () => {
-      sendCommand('C', 'أمر من الويب: قفل البوابة', false);
-    });
-
-    async function readSerialLoop() {
-      const textDecoder = new TextDecoderStream();
-      port.readable.pipeTo(textDecoder.writable);
-      reader = textDecoder.readable.getReader();
-
-      let buffer = '';
-      try {
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          if (value) {
-            buffer += value;
-            const lines = buffer.split('\n');
-            buffer = lines.pop();
-
-            for (const rawLine of lines) {
-              const line = rawLine.trim();
-              if (!line) continue;
-
-              if (line.startsWith('UID:')) {
-                addLog('تم مسح كارت RFID (' + line.replace('UID:', '').trim() + ')');
-              } else if (line === 'STATUS:GRANTED_RFID') {
-                setGateUI(true);
-                addLog('دخول مسموح بالكارنيه: تم فتح البوابة');
-              } else if (line === 'STATUS:DENIED_RFID') {
-                addLog('محاولة دخول مرفوضة: كارت غير مصرح به');
-              } else if (line === 'STATUS:CLOSED_AUTO') {
-                setGateUI(false);
-                addLog('تم إغلاق البوابة تلقائيًا');
-              }
-            }
-          }
+        if (typeof video.captureStream === "function") {
+          audioTracks = video.captureStream().getAudioTracks();
+        } else if (typeof video.mozCaptureStream === "function") {
+          audioTracks = video.mozCaptureStream().getAudioTracks();
         }
-      } catch (err) {
-        addLog('انقطع الاتصال بالسيريال');
+      } catch (_) {}
+
+      const combinedStream = new MediaStream([
+        ...canvasStream.getVideoTracks(),
+        ...audioTracks
+      ]);
+
+      const mimeCandidates = [
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm",
+        "video/mp4"
+      ];
+      const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const recorder = new MediaRecorder(combinedStream, mimeType ? { mimeType } : undefined);
+      const chunks = [];
+
+      let cancelled = false;
+      exportAbortController = { cancel: () => { cancelled = true; recorder.stop(); } };
+
+      manualDownloadLink.style.display = "none";
+      closeModalBtn.style.display = "none";
+      cancelExportBtn.style.display = "inline-flex";
+      exportModal.classList.add("active");
+
+      const startedAt = Date.now();
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      const donePromise = new Promise(resolve => { recorder.onstop = resolve; });
+
+      video.pause();
+      video.currentTime = 0;
+      await new Promise(r => { video.onseeked = r; });
+
+      recorder.start(250);
+      await video.play().catch(() => {});
+
+      const fs = Number(fontSizeRange.value) * (height / 720);
+      const op = Number(opacityRange.value) / 100;
+      const bottomOffset = Number(bottomRange.value) * (height / 720);
+
+      let rafId;
+      const renderFrame = () => {
+        if (cancelled) return;
+        const t = video.currentTime || 0;
+        ctx.drawImage(video, 0, 0, width, height);
+
+        const activeText = getActiveSubtitle(t);
+        if (activeText) {
+          const barHeight = Math.max(84, fs * 2.7);
+          const barY = height - barHeight - bottomOffset;
+
+          ctx.fillStyle = `rgba(0, 0, 0, ${op})`;
+          ctx.fillRect(0, barY, width, barHeight);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `600 ${Math.round(fs)}px system-ui, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(activeText, width / 2, barY + barHeight / 2, width - 48);
+        }
+
+        const pct = Math.min(100, Math.round((t / duration) * 100));
+        const elapsedSec = Math.round((Date.now() - startedAt) / 1000);
+        progressFill.style.width = `${pct}%`;
+        exportMeta.textContent = `${pct}% — الوقت المنقضي: ${elapsedSec}s`;
+
+        if (!video.ended && !video.paused) {
+          rafId = requestAnimationFrame(renderFrame);
+        } else {
+          setTimeout(() => recorder.state !== "inactive" && recorder.stop(), 250);
+        }
+      };
+
+      video.onended = () => {
+        cancelAnimationFrame(rafId);
+        progressFill.style.width = "100%";
+        if (recorder.state !== "inactive") recorder.stop();
+      };
+
+      renderFrame();
+      await donePromise;
+      cancelAnimationFrame(rafId);
+
+      cancelExportBtn.style.display = "none";
+      closeModalBtn.style.display = "inline-flex";
+
+      if (cancelled) {
+        exportMeta.textContent = "تم إلغاء التصدير.";
+        return;
       }
+
+      const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+      const blob = new Blob(chunks, { type: mimeType || `video/${ext}` });
+      const url = URL.createObjectURL(blob);
+
+      manualDownloadLink.href = url;
+      manualDownloadLink.download = `subtitled_video.${ext}`;
+      manualDownloadLink.style.display = "inline-flex";
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `subtitled_video.${ext}`;
+      a.click();
+
+      exportMeta.textContent = `اكتمل التصدير (${ext.toUpperCase()}). إذا لم يبدأ التحميل تلقائياً اضغط على الزر الأخضر.`;
     }
+
+    document.getElementById("videoInput").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (uploadedVideoUrl) URL.revokeObjectURL(uploadedVideoUrl);
+      uploadedVideoUrl = URL.createObjectURL(file);
+      video.srcObject = null;
+      video.src = uploadedVideoUrl;
+      statusNote.textContent = `تم تحميل: ${file.name}`;
+    });
+
+    document.getElementById("demoBtn").addEventListener("click", () => {
+      const demoStream = createDemoCanvasStream(35);
+      video.src = "";
+      video.srcObject = demoStream;
+      video.play().catch(() => {});
+      statusNote.textContent = "يعمل الآن على العرض التجريبي (35 ثانية).";
+    });
+
+    document.getElementById("addSubBtn").addEventListener("click", () => {
+      const lastEnd = subtitles.at(-1)?.end ?? 0;
+      subtitles.push({ start: lastEnd, end: lastEnd + 3, text: "New subtitle line" });
+      renderSubList();
+    });
+
+    document.getElementById("exportSrtBtn").addEventListener("click", exportSrt);
+    document.getElementById("exportVideoBtn").addEventListener("click", exportBurnedVideo);
+    cancelExportBtn.addEventListener("click", () => exportAbortController?.cancel());
+    closeModalBtn.addEventListener("click", () => exportModal.classList.remove("active"));
+
+    [fontSizeRange, opacityRange, bottomRange].forEach(el => el.addEventListener("input", applyStyleVars));
+    video.addEventListener("timeupdate", renderOverlay);
+
+    applyStyleVars();
+    renderSubList();
+    renderOverlay();
   </script>
 </body>
 </html>
