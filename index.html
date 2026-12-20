@@ -15,6 +15,7 @@
       --accent: #3b82f6;
       --green: #16a34a;
       --danger: #dc2626;
+      --sub-color: #ffffff;
     }
 
     * { box-sizing: border-box; }
@@ -113,7 +114,7 @@
       right: 0;
       bottom: var(--bar-bottom, 0px);
       background: rgba(0, 0, 0, var(--bar-opacity, 0.9));
-      color: #fff;
+      color: var(--sub-color, #ffffff);
       text-align: center;
       padding: 12px 18px;
       font-size: var(--font-size, 24px);
@@ -131,6 +132,57 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-top: 12px;
+    }
+
+    .color-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    input[type="color"] {
+      width: 34px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch.active {
+      border-color: #3b82f6;
+      transform: scale(1.08);
     }
 
     .field {
@@ -256,6 +308,22 @@
         </label>
       </div>
 
+      <div class="color-row">
+        <div class="color-picker-wrap">
+          <span>لون الكتابة:</span>
+          <input id="textColorInput" type="color" value="#ffffff" />
+          <strong id="textColorHex">#FFFFFF</strong>
+        </div>
+        <div class="swatch-list" id="swatchList" aria-label="ألوان جاهزة">
+          <button type="button" class="swatch active" data-color="#ffffff" style="background:#ffffff;" title="أبيض"></button>
+          <button type="button" class="swatch" data-color="#facc15" style="background:#facc15;" title="أصفر"></button>
+          <button type="button" class="swatch" data-color="#38bdf8" style="background:#38bdf8;" title="سماوي"></button>
+          <button type="button" class="swatch" data-color="#4ade80" style="background:#4ade80;" title="أخضر"></button>
+          <button type="button" class="swatch" data-color="#f87171" style="background:#f87171;" title="أحمر"></button>
+          <button type="button" class="swatch" data-color="#f472b6" style="background:#f472b6;" title="وردي"></button>
+        </div>
+      </div>
+
       <div class="status-note" id="statusNote">ارفع الفيديو الخاص بك أو شغّل العرض التجريبي للمعاينة.</div>
     </section>
 
@@ -303,6 +371,9 @@
     const fontSizeRange = document.getElementById("fontSizeRange");
     const opacityRange = document.getElementById("opacityRange");
     const bottomRange = document.getElementById("bottomRange");
+    const textColorInput = document.getElementById("textColorInput");
+    const textColorHex = document.getElementById("textColorHex");
+    const swatches = [...document.querySelectorAll(".swatch")];
 
     const exportModal = document.getElementById("exportModal");
     const exportMeta = document.getElementById("exportMeta");
@@ -315,12 +386,21 @@
       const fs = Number(fontSizeRange.value);
       const op = Number(opacityRange.value) / 100;
       const bt = Number(bottomRange.value);
+      const color = textColorInput.value || "#ffffff";
+
       document.documentElement.style.setProperty("--font-size", `${fs}px`);
       document.documentElement.style.setProperty("--bar-opacity", op);
       document.documentElement.style.setProperty("--bar-bottom", `${bt}px`);
+      document.documentElement.style.setProperty("--sub-color", color);
+
       document.getElementById("fontSizeVal").textContent = `${fs}px`;
       document.getElementById("opacityVal").textContent = `${opacityRange.value}%`;
       document.getElementById("bottomVal").textContent = `${bt}px`;
+      textColorHex.textContent = color.toUpperCase();
+
+      swatches.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.color.toLowerCase() === color.toLowerCase());
+      });
     }
 
     function getActiveSubtitle(t) {
@@ -462,6 +542,7 @@
       const fs = Number(fontSizeRange.value) * (height / 720);
       const op = Number(opacityRange.value) / 100;
       const bottomOffset = Number(bottomRange.value) * (height / 720);
+      const textColor = textColorInput.value || "#ffffff";
 
       let rafId;
       const renderFrame = () => {
@@ -477,7 +558,7 @@
           ctx.fillStyle = `rgba(0, 0, 0, ${op})`;
           ctx.fillRect(0, barY, width, barHeight);
 
-          ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = textColor;
           ctx.font = `600 ${Math.round(fs)}px system-ui, sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
@@ -559,7 +640,16 @@
     cancelExportBtn.addEventListener("click", () => exportAbortController?.cancel());
     closeModalBtn.addEventListener("click", () => exportModal.classList.remove("active"));
 
-    [fontSizeRange, opacityRange, bottomRange].forEach(el => el.addEventListener("input", applyStyleVars));
+    swatches.forEach(btn => {
+      btn.addEventListener("click", () => {
+        textColorInput.value = btn.dataset.color;
+        applyStyleVars();
+      });
+    });
+
+    [fontSizeRange, opacityRange, bottomRange, textColorInput].forEach(el => {
+      el.addEventListener("input", applyStyleVars);
+    });
     video.addEventListener("timeupdate", renderOverlay);
 
     applyStyleVars();
