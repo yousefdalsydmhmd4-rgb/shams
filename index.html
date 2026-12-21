@@ -1,662 +1,209 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Subtitle Bar Studio - Omar</title>
-  <style>
-    :root {
-      --bg: #0f1115;
-      --panel: #171a21;
-      --panel-2: #1f2430;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --border: #2c3240;
-      --accent: #3b82f6;
-      --green: #16a34a;
-      --danger: #dc2626;
-      --sub-color: #ffffff;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 18px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand {
-      font-weight: 700;
-      font-size: 18px;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    button, label.btn {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 8px 13px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    button:hover, label.btn:hover { filter: brightness(1.1); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .btn-green { background: var(--green); border-color: var(--green); font-weight: 600; }
-    .btn-blue { background: var(--accent); border-color: var(--accent); font-weight: 600; }
-    .btn-danger { background: var(--danger); border-color: var(--danger); }
-
-    main {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 16px;
-      padding: 16px;
-      max-width: 1320px;
-      margin: 0 auto;
-    }
-
-    @media (max-width: 960px) {
-      main { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .stage-wrap {
-      position: relative;
-      background: #000;
-      border-radius: 10px;
-      overflow: hidden;
-      aspect-ratio: 16 / 9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    video {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
-    .subtitle-overlay {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: var(--bar-bottom, 0px);
-      background: rgba(0, 0, 0, var(--bar-opacity, 0.9));
-      color: var(--sub-color, #ffffff);
-      text-align: center;
-      padding: 12px 18px;
-      font-size: var(--font-size, 44px);
-      font-weight: 600;
-      direction: ltr;
-      pointer-events: none;
-      min-height: 54px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .color-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .color-picker-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 8px;
-    }
-
-    input[type="color"] {
-      width: 34px;
-      height: 26px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .swatch-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .swatch {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .swatch.active {
-      border-color: #3b82f6;
-      transform: scale(1.08);
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .field input[type="range"] { width: 100%; }
-
-    .sub-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 460px;
-      overflow: auto;
-      margin-top: 10px;
-    }
-
-    .sub-item {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      border-radius: 8px;
-      padding: 8px;
-      display: grid;
-      grid-template-columns: 82px 82px 1fr auto;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .sub-item input {
-      width: 100%;
-      background: #10131a;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 8px;
-      font-size: 13px;
-    }
-
-    .sub-item input.text-input { direction: ltr; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 16px;
-    }
-
-    .modal-backdrop.active { display: flex; }
-
-    .modal {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      width: 100%;
-      max-width: 440px;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 12px;
-      background: #0d1016;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 12px 0;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--green);
-      transition: width 0.2s;
-    }
-
-    .status-note {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Youssef Shamseldin | Full Stack Web Developer</title>
+<meta name="description" content="Portfolio of Youssef Shamseldin — Computer Science student & Full Stack Web Developer specializing in HTML, CSS, JavaScript, and Firebase.">
+<meta property="og:title" content="Youssef Shamseldin | Full Stack Web Developer">
+<meta property="og:description" content="Building responsive web applications, e-commerce storefronts, and Firebase-powered solutions.">
+<meta property="og:type" content="website">
+<style>
+:root{--bg:#0b0f19;--surface:#111827;--border:#1e293b;--text:#f3f4f6;--muted:#9ca3af;--accent:#38bdf8;--radius:12px}
+*{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+a{color:inherit;text-decoration:none}
+.container{width:92%;max-width:1080px;margin:0 auto}
+header{position:sticky;top:0;z-index:100;background:rgba(11,15,25,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:1rem 0}
+.logo{font-size:1.15rem;font-weight:700;letter-spacing:-.5px}
+.logo span,.contact-item span+span{color:var(--accent)}
+.nav-links{display:flex;gap:1.5rem;font-size:.95rem;color:var(--muted)}
+.nav-links a:hover{color:var(--text)}
+section{padding:4rem 0;border-top:1px solid var(--border)}
+.hero{padding:5.5rem 0 4rem;max-width:740px;border-top:none}
+.avatar{display:block;width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid var(--accent);margin-bottom:1.25rem}
+.badge{display:inline-block;padding:.35rem .85rem;background:rgba(56,189,248,.12);color:var(--accent);border:1px solid rgba(56,189,248,.25);border-radius:999px;font-size:.85rem;font-weight:500;margin-bottom:1.25rem}
+.hero h1{font-size:clamp(2.1rem,5vw,3.3rem);line-height:1.15;letter-spacing:-1px;margin-bottom:1rem}
+.hero p{color:var(--muted);font-size:1.1rem;margin-bottom:2rem}
+.btn-group{display:flex;flex-wrap:wrap;gap:.9rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:.75rem 1.4rem;border-radius:8px;font-weight:600;font-size:.95rem;transition:.2s;cursor:pointer;border:1px solid transparent}
+.btn-primary{background:var(--accent);color:var(--bg)}
+.btn-primary:hover{background:#7dd3fc}
+.btn-outline{border-color:var(--border)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.section-title{font-size:1.6rem;margin-bottom:.4rem;letter-spacing:-.5px}
+.section-subtitle{color:var(--muted);margin-bottom:2.2rem;font-size:.98rem}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:1.5rem}
+.card,.skill-box,.info-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.35rem}
+.card{display:flex;flex-direction:column;justify-content:space-between;transition:.2s}
+.card:hover{transform:translateY(-4px);border-color:rgba(56,189,248,.45)}
+.card-tag{font-size:.78rem;color:var(--accent);text-transform:uppercase;letter-spacing:.6px;font-weight:600;margin-bottom:.5rem}
+.card h3{font-size:1.25rem;margin-bottom:.6rem}
+.card p{color:var(--muted);font-size:.93rem;margin-bottom:1.1rem}
+.tech-stack,.skill-box ul{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none}
+.tech-stack{margin-bottom:1.35rem}
+.tech-stack span,.skill-box li{font-size:.82rem;padding:.25rem .65rem;background:var(--bg);border:1px solid var(--border);border-radius:6px}
+.card-links{display:flex;gap:1rem;font-size:.9rem;font-weight:600;color:var(--accent)}
+.card-links a:hover{text-decoration:underline}
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem}
+.skill-box h3{font-size:1.05rem;margin-bottom:.85rem;color:var(--accent)}
+.about-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:2rem}
+.about-grid p{color:var(--muted);margin-bottom:1rem}
+.info-card div+div{margin-top:.85rem}
+.info-label{font-size:.8rem;color:var(--muted);text-transform:uppercase}
+.info-value{font-size:.96rem;font-weight:600}
+.contact-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:2rem;align-items:start}
+.contact-links,form{display:flex;flex-direction:column;gap:.9rem}
+.contact-item{padding:.9rem 1.1rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;display:flex;flex-wrap:wrap;justify-content:space-between;font-size:.95rem}
+.contact-item:hover{border-color:var(--accent)}
+input,textarea{width:100%;padding:.8rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:.95rem}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;color:var(--muted);font-size:.88rem}
+@media(max-width:768px){.nav-links{gap:1rem;font-size:.88rem}.about-grid,.contact-grid{grid-template-columns:1fr}.hero{padding:4rem 0 3rem}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">Subtitle Bar Studio — Omar (0:38)</div>
-    <div class="actions">
-      <label class="btn btn-blue">
-        رفع فيديو (MP4/WebM)
-        <input id="videoInput" type="file" accept="video/mp4,video/webm,video/*" hidden />
-      </label>
-      <button id="demoBtn" type="button">عرض تجريبي (38ث)</button>
-      <button id="exportSrtBtn" type="button">تصدير .SRT</button>
-      <button id="exportVideoBtn" class="btn-green" type="button">تحميل الفيديو بالترجمة</button>
+<header><div class="container"><nav>
+  <a href="#" class="logo">youssef<span>.dev</span></a>
+  <div class="nav-links"><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+</nav></div></header>
+
+<main class="container">
+  <section class="hero">
+    <img class="avatar" src="me.jpg" alt="Youssef ShamsEldeen" onerror="this.remove()">
+    <span class="badge">Available for Full Stack Internships</span>
+    <h1>Youssef Shamseldin</h1>
+    <p>Computer Science student at Sinai University &amp; freelance Full Stack Web Developer. I design, build, and deploy fast, responsive websites, e-commerce storefronts, and Firebase-powered web apps.</p>
+    <div class="btn-group">
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <a href="cv.pdf" download class="btn btn-outline">Download CV</a>
+      <a href="https://github.com/youssef0110" target="_blank" class="btn btn-outline">GitHub</a>
     </div>
-  </header>
+  </section>
 
-  <main>
-    <section class="card">
-      <div class="stage-wrap" id="stage">
-        <video id="video" playsinline controls crossorigin="anonymous"></video>
-        <div class="subtitle-overlay" id="overlay"></div>
+  <section id="projects">
+    <h2 class="section-title">Featured Projects</h2>
+    <p class="section-subtitle">Real-world web applications and hardware-integrated systems built and deployed from scratch.</p>
+    <div class="projects-grid">
+      <article class="card">
+        <div><div class="card-tag">E-Commerce Storefront</div><h3>jojocharm.shop</h3>
+          <p>Live online accessories store featuring a responsive product catalog, clean mobile-first UI, and smooth customer browsing experience deployed on a custom domain.</p>
+          <div class="tech-stack"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>GitHub Pages</span></div></div>
+        <div class="card-links"><a href="https://jojocharm.shop" target="_blank">Live Demo →</a><a href="https://github.com/youssef0110" target="_blank">Source Code</a></div>
+      </article>
+      <article class="card">
+        <div><div class="card-tag">Client E-Commerce Web App</div><h3>avirostore.web.app</h3>
+          <p>Full e-commerce website delivered for a factory client in Saudi Arabia. Built for fast loading, structured product display, and reliable cloud hosting.</p>
+          <div class="tech-stack"><span>HTML/CSS/JS</span><span>Firebase Hosting</span><span>Firestore</span><span>Responsive UI</span></div></div>
+        <div class="card-links"><a href="https://avirostore.web.app" target="_blank">Live Demo →</a><a href="https://github.com/youssef0110" target="_blank">GitHub</a></div>
+      </article>
+      <article class="card">
+        <div><div class="card-tag">Web Storefront</div><h3>ahmed-1.web.app</h3>
+          <p>Custom web storefront built and maintained with a clean modern layout, optimized assets, and Firebase deployment pipeline.</p>
+          <div class="tech-stack"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Firebase</span></div></div>
+        <div class="card-links"><a href="https://ahmed-1.web.app" target="_blank">Live Demo →</a><a href="https://github.com/youssef0110" target="_blank">GitHub</a></div>
+      </article>
+      <article class="card">
+        <div><div class="card-tag">IoT + Full Stack Web Control</div><h3>Smart RFID Gate Controller</h3>
+          <p>IoT-enabled access control system connecting an ESP32/Arduino &amp; MFRC522 RFID reader with Firebase Realtime Database for remote mobile web monitoring and control.</p>
+          <div class="tech-stack"><span>ESP32 / Arduino</span><span>Firebase RTDB</span><span>C++</span><span>Web Dashboard</span></div></div>
+        <div class="card-links"><a href="https://github.com/youssef0110" target="_blank">View on GitHub →</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2 class="section-title">Technical Skills</h2>
+    <p class="section-subtitle">Tools and technologies I use to take projects from idea to production.</p>
+    <div class="skills-grid">
+      <div class="skill-box"><h3>Frontend</h3><ul><li>HTML5</li><li>CSS3</li><li>JavaScript (ES6+)</li><li>Responsive Design</li><li>UI/UX Fundamentals</li></ul></div>
+      <div class="skill-box"><h3>Backend &amp; Cloud</h3><ul><li>Firebase Hosting</li><li>Firestore</li><li>Realtime Database</li><li>Firebase Auth</li><li>Google Sheets / CSV Pipelines</li></ul></div>
+      <div class="skill-box"><h3>CS &amp; Tools</h3><ul><li>C++ (OOP &amp; Data Structures)</li><li>Git &amp; GitHub Pages</li><li>VS Code</li><li>Kali Linux / Security Basics</li><li>Arduino / ESP32</li></ul></div>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2 class="section-title">About Me</h2>
+    <p class="section-subtitle">A quick overview of my background and what I'm looking for.</p>
+    <div class="about-grid">
+      <div>
+        <p>I'm an 18-year-old second-year Computer Science student at <strong>Sinai University</strong> and a freelance web developer. I enjoy turning business needs into clean, deployed web applications.</p>
+        <p>Beyond client work, I share beginner-friendly C++ tutorials on YouTube (<strong>youssef0110</strong>), study cybersecurity fundamentals on TryHackMe and PortSwigger, and experiment with ESP32/IoT projects.</p>
+        <p>I'm currently seeking a <strong>Full Stack / Frontend Internship</strong> where I can contribute to real codebases, learn from experienced engineers, and sharpen my backend and system design skills.</p>
       </div>
-
-      <div class="controls-grid">
-        <label class="field">
-          <span>حجم الخط: <strong id="fontSizeVal">44px</strong></span>
-          <input id="fontSizeRange" type="range" min="16" max="56" value="44" />
-        </label>
-        <label class="field">
-          <span>شفافية الشريط: <strong id="opacityVal">90%</strong></span>
-          <input id="opacityRange" type="range" min="20" max="100" value="90" />
-        </label>
-        <label class="field">
-          <span>الارتفاع من الأسفل: <strong id="bottomVal">0px</strong></span>
-          <input id="bottomRange" type="range" min="0" max="120" value="0" />
-        </label>
-      </div>
-
-      <div class="color-row">
-        <div class="color-picker-wrap">
-          <span>لون الكتابة:</span>
-          <input id="textColorInput" type="color" value="#ffffff" />
-          <strong id="textColorHex">#FFFFFF</strong>
-        </div>
-        <div class="swatch-list" id="swatchList" aria-label="ألوان جاهزة">
-          <button type="button" class="swatch active" data-color="#ffffff" style="background:#ffffff;" title="أبيض"></button>
-          <button type="button" class="swatch" data-color="#facc15" style="background:#facc15;" title="أصفر"></button>
-          <button type="button" class="swatch" data-color="#38bdf8" style="background:#38bdf8;" title="سماوي"></button>
-          <button type="button" class="swatch" data-color="#4ade80" style="background:#4ade80;" title="أخضر"></button>
-          <button type="button" class="swatch" data-color="#f87171" style="background:#f87171;" title="أحمر"></button>
-          <button type="button" class="swatch" data-color="#f472b6" style="background:#f472b6;" title="وردي"></button>
-        </div>
-      </div>
-
-      <div class="status-note" id="statusNote">ارفع فيديو عمر (0:38) أو شغّل العرض التجريبي للمعاينة.</div>
-    </section>
-
-    <section class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>الترجمة والتوقيتات (بالثواني)</strong>
-        <button id="addSubBtn" type="button">+ إضافة سطر</button>
-      </div>
-      <div class="sub-list" id="subList"></div>
-    </section>
-  </main>
-
-  <div class="modal-backdrop" id="exportModal">
-    <div class="modal">
-      <h3 style="margin:0 0 6px;">جاري دمج وتصدير الفيديو...</h3>
-      <div id="exportMeta" style="font-size:13px; color:var(--muted);">0% — الوقت المنقضي: 0s</div>
-      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-        <a id="manualDownloadLink" class="btn btn-green" style="display:none; text-decoration:none;">إعادة التحميل اليدوي</a>
-        <button id="cancelExportBtn" class="btn-danger" type="button">إلغاء التصدير</button>
-        <button id="closeModalBtn" type="button" style="display:none;">إغلاق</button>
+      <div class="info-card">
+        <div><div class="info-label">Location</div><div class="info-value">Egypt (Open to Remote &amp; On-site)</div></div>
+        <div><div class="info-label">Education</div><div class="info-value">B.Sc. Computer Science — Sinai University</div></div>
+        <div><div class="info-label">Languages</div><div class="info-value">Arabic (Native), English</div></div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <script>
-    const initialSubtitles = [
-      { start: 1.7, end: 4, text: "Hello, my name is Omar Mohammad elsayed mohamed shams eldeen" },
-      { start: 4, end: 7, text: "I am a student at Galala University" },
-      { start: 8, end: 10, text: "Computer Science, specific AI" },
-      { start: 11, end: 13, text: "My role in the project" },
-      { start: 14, end: 19, text: "is creating the survey and analyzing the collected data by Python." },
-      { start: 20, end: 22, text: "I use Python to design graphs" },
-      { start: 24, end: 26, text: "Recording the project video presentation." },
-      { start: 27, end: 38, text: "Through this project, I am gaining various skills, such as teamwork, data analysis, and problem-solving." }
-    ];
+  <section id="contact">
+    <h2 class="section-title">Get In Touch</h2>
+    <p class="section-subtitle">Interested in hiring me as an intern or collaborating on a project? Send a message.</p>
+    <div class="contact-grid">
+      <div class="contact-links">
+        <a href="mailto:YOUR_EMAIL@gmail.com" class="contact-item"><span>Email</span><span>YOUR_EMAIL@gmail.com</span></a>
+        <a href="https://github.com/youssef0110" target="_blank" class="contact-item"><span>GitHub</span><span>@youssef0110</span></a>
+        <a href="https://linkedin.com/in/YOUR_LINKEDIN" target="_blank" class="contact-item"><span>LinkedIn</span><span>Connect →</span></a>
+      </div>
+      <form id="form" method="POST">
+        <input type="text" name="name" placeholder="Your Name" maxlength="100" required>
+        <input type="email" name="email" placeholder="Your Email" maxlength="200" required>
+        <textarea name="message" rows="4" placeholder="Your Message" maxlength="3000" required></textarea>
+        <button type="submit" class="btn btn-primary" style="width:fit-content" disabled>Send Message</button>
+        <p id="status" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
 
-    let subtitles = structuredClone(initialSubtitles);
-    let uploadedVideoUrl = null;
-    let exportAbortController = null;
+<footer><div class="container"><p>© <span id="year"></span> Youssef Shamseldin. Built with HTML, CSS &amp; JavaScript.</p></div></footer>
 
-    const video = document.getElementById("video");
-    const overlay = document.getElementById("overlay");
-    const subList = document.getElementById("subList");
-    const statusNote = document.getElementById("statusNote");
+<script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const fontSizeRange = document.getElementById("fontSizeRange");
-    const opacityRange = document.getElementById("opacityRange");
-    const bottomRange = document.getElementById("bottomRange");
-    const textColorInput = document.getElementById("textColorInput");
-    const textColorHex = document.getElementById("textColorHex");
-    const swatches = [...document.querySelectorAll(".swatch")];
+// Paste your config from Firebase console > Project settings > Your apps
+const firebaseConfig = {
+  apiKey: "AIzaSyDxpS72V-nPMiS1a4G7tIT7v5uX0PGCk_g",
+  authDomain: "shams-2a51b.firebaseapp.com",
+  projectId: "shams-2a51b",
+  storageBucket: "shams-2a51b.firebasestorage.app",
+  messagingSenderId: "112556944531",
+  appId: "1:112556944531:web:75bb1312bd34371b4b7166",
+  measurementId: "G-70S8ZJ9Y0G"
+};
 
-    const exportModal = document.getElementById("exportModal");
-    const exportMeta = document.getElementById("exportMeta");
-    const progressFill = document.getElementById("progressFill");
-    const manualDownloadLink = document.getElementById("manualDownloadLink");
-    const cancelExportBtn = document.getElementById("cancelExportBtn");
-    const closeModalBtn = document.getElementById("closeModalBtn");
+const db = getFirestore(initializeApp(firebaseConfig));
+const form = document.getElementById("form");
+const button = form.querySelector("button");
+const note = document.getElementById("status");
+button.disabled = false;
 
-    function applyStyleVars() {
-      const fs = Number(fontSizeRange.value);
-      const op = Number(opacityRange.value) / 100;
-      const bt = Number(bottomRange.value);
-      const color = textColorInput.value || "#ffffff";
-
-      document.documentElement.style.setProperty("--font-size", `${fs}px`);
-      document.documentElement.style.setProperty("--bar-opacity", op);
-      document.documentElement.style.setProperty("--bar-bottom", `${bt}px`);
-      document.documentElement.style.setProperty("--sub-color", color);
-
-      document.getElementById("fontSizeVal").textContent = `${fs}px`;
-      document.getElementById("opacityVal").textContent = `${opacityRange.value}%`;
-      document.getElementById("bottomVal").textContent = `${bt}px`;
-      textColorHex.textContent = color.toUpperCase();
-
-      swatches.forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.color.toLowerCase() === color.toLowerCase());
-      });
-    }
-
-    function getActiveSubtitle(t) {
-      return subtitles.find(s => t >= s.start && t <= s.end)?.text || "";
-    }
-
-    function renderOverlay() {
-      const active = getActiveSubtitle(video.currentTime || 0);
-      overlay.textContent = active;
-      overlay.style.opacity = active ? "1" : "0";
-    }
-
-    function renderSubList() {
-      subList.innerHTML = "";
-      subtitles.forEach((item, idx) => {
-        const row = document.createElement("div");
-        row.className = "sub-item";
-        row.innerHTML = `
-          <input type="number" step="0.1" value="${item.start}" title="البداية" />
-          <input type="number" step="0.1" value="${item.end}" title="النهاية" />
-          <input type="text" class="text-input" value="${item.text.replace(/"/g, "&quot;")}" />
-          <button type="button" title="حذف">✕</button>
-        `;
-        const [startInp, endInp, textInp, delBtn] = row.children;
-        startInp.addEventListener("change", () => { subtitles[idx].start = parseFloat(startInp.value) || 0; renderOverlay(); });
-        endInp.addEventListener("change", () => { subtitles[idx].end = parseFloat(endInp.value) || 0; renderOverlay(); });
-        textInp.addEventListener("input", () => { subtitles[idx].text = textInp.value; renderOverlay(); });
-        delBtn.addEventListener("click", () => { subtitles.splice(idx, 1); renderSubList(); renderOverlay(); });
-        subList.appendChild(row);
-      });
-    }
-
-    function formatSrtTime(sec) {
-      const clamped = Math.max(0, sec);
-      const h = String(Math.floor(clamped / 3600)).padStart(2, "0");
-      const m = String(Math.floor((clamped % 3600) / 60)).padStart(2, "0");
-      const s = String(Math.floor(clamped % 60)).padStart(2, "0");
-      const ms = String(Math.floor((clamped % 1) * 1000)).padStart(3, "0");
-      return `${h}:${m}:${s},${ms}`;
-    }
-
-    function exportSrt() {
-      const srt = subtitles
-        .map((s, i) => `${i + 1}\n${formatSrtTime(s.start)} --> ${formatSrtTime(s.end)}\n${s.text}\n`)
-        .join("\n");
-      const blob = new Blob([srt], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "omar_subtitles.srt";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function createDemoCanvasStream(durationSec = 38) {
-      const c = document.createElement("canvas");
-      c.width = 1280;
-      c.height = 720;
-      const ctx = c.getContext("2d");
-      const start = performance.now();
-      let rafId;
-      const draw = () => {
-        const elapsed = (performance.now() - start) / 1000;
-        ctx.fillStyle = "#181d28";
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.fillStyle = "#e5e7eb";
-        ctx.font = "bold 36px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`Omar Demo Preview (${elapsed.toFixed(1)}s / ${durationSec}s)`, c.width / 2, c.height / 2 - 40);
-        if (elapsed < durationSec) rafId = requestAnimationFrame(draw);
-      };
-      draw();
-      const stream = c.captureStream(30);
-      stream.stopDemo = () => cancelAnimationFrame(rafId);
-      return stream;
-    }
-
-    async function exportBurnedVideo() {
-      if (!video.src && !video.srcObject) {
-        statusNote.textContent = "ارفع فيديو أولاً أو شغّل العرض التجريبي.";
-        return;
-      }
-
-      const width = video.videoWidth || 1280;
-      const height = video.videoHeight || 720;
-      const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 38;
-
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d");
-
-      const canvasStream = canvas.captureStream(30);
-      let audioTracks = [];
-
-      try {
-        if (typeof video.captureStream === "function") {
-          audioTracks = video.captureStream().getAudioTracks();
-        } else if (typeof video.mozCaptureStream === "function") {
-          audioTracks = video.mozCaptureStream().getAudioTracks();
-        }
-      } catch (_) {}
-
-      const combinedStream = new MediaStream([
-        ...canvasStream.getVideoTracks(),
-        ...audioTracks
-      ]);
-
-      const mimeCandidates = [
-        "video/webm;codecs=vp9,opus",
-        "video/webm;codecs=vp8,opus",
-        "video/webm",
-        "video/mp4"
-      ];
-      const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
-      const recorder = new MediaRecorder(combinedStream, mimeType ? { mimeType } : undefined);
-      const chunks = [];
-
-      let cancelled = false;
-      exportAbortController = { cancel: () => { cancelled = true; recorder.stop(); } };
-
-      manualDownloadLink.style.display = "none";
-      closeModalBtn.style.display = "none";
-      cancelExportBtn.style.display = "inline-flex";
-      exportModal.classList.add("active");
-
-      const startedAt = Date.now();
-      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-
-      const donePromise = new Promise(resolve => { recorder.onstop = resolve; });
-
-      video.pause();
-      video.currentTime = 0;
-      await new Promise(r => { video.onseeked = r; });
-
-      recorder.start(250);
-      await video.play().catch(() => {});
-
-      const fs = Number(fontSizeRange.value) * (height / 720);
-      const op = Number(opacityRange.value) / 100;
-      const bottomOffset = Number(bottomRange.value) * (height / 720);
-      const textColor = textColorInput.value || "#ffffff";
-
-      let rafId;
-      const renderFrame = () => {
-        if (cancelled) return;
-        const t = video.currentTime || 0;
-        ctx.drawImage(video, 0, 0, width, height);
-
-        const activeText = getActiveSubtitle(t);
-        if (activeText) {
-          const barHeight = Math.max(84, fs * 2.4);
-          const barY = height - barHeight - bottomOffset;
-
-          ctx.fillStyle = `rgba(0, 0, 0, ${op})`;
-          ctx.fillRect(0, barY, width, barHeight);
-
-          ctx.fillStyle = textColor;
-          ctx.font = `600 ${Math.round(fs)}px system-ui, sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(activeText, width / 2, barY + barHeight / 2, width - 48);
-        }
-
-        const pct = Math.min(100, Math.round((t / duration) * 100));
-        const elapsedSec = Math.round((Date.now() - startedAt) / 1000);
-        progressFill.style.width = `${pct}%`;
-        exportMeta.textContent = `${pct}% — الوقت المنقضي: ${elapsedSec}s`;
-
-        if (!video.ended && !video.paused) {
-          rafId = requestAnimationFrame(renderFrame);
-        } else {
-          setTimeout(() => recorder.state !== "inactive" && recorder.stop(), 250);
-        }
-      };
-
-      video.onended = () => {
-        cancelAnimationFrame(rafId);
-        progressFill.style.width = "100%";
-        if (recorder.state !== "inactive") recorder.stop();
-      };
-
-      renderFrame();
-      await donePromise;
-      cancelAnimationFrame(rafId);
-
-      cancelExportBtn.style.display = "none";
-      closeModalBtn.style.display = "inline-flex";
-
-      if (cancelled) {
-        exportMeta.textContent = "تم إلغاء التصدير.";
-        return;
-      }
-
-      const ext = mimeType.includes("mp4") ? "mp4" : "webm";
-      const blob = new Blob(chunks, { type: mimeType || `video/${ext}` });
-      const url = URL.createObjectURL(blob);
-
-      manualDownloadLink.href = url;
-      manualDownloadLink.download = `omar_subtitled.${ext}`;
-      manualDownloadLink.style.display = "inline-flex";
-
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `omar_subtitled.${ext}`;
-      a.click();
-
-      exportMeta.textContent = `اكتمل التصدير (${ext.toUpperCase()}). إذا لم يبدأ التحميل تلقائياً اضغط على الزر الأخضر.`;
-    }
-
-    document.getElementById("videoInput").addEventListener("change", e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (uploadedVideoUrl) URL.revokeObjectURL(uploadedVideoUrl);
-      uploadedVideoUrl = URL.createObjectURL(file);
-      video.srcObject = null;
-      video.src = uploadedVideoUrl;
-      statusNote.textContent = `تم تحميل: ${file.name}`;
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  button.disabled = true;
+  note.textContent = "Sending…";
+  try {
+    await addDoc(collection(db, "messages"), {
+      name: form.elements.name.value.trim(),
+      email: form.elements.email.value.trim(),
+      message: form.elements.message.value.trim(),
+      createdAt: serverTimestamp()
     });
-
-    document.getElementById("demoBtn").addEventListener("click", () => {
-      const demoStream = createDemoCanvasStream(38);
-      video.src = "";
-      video.srcObject = demoStream;
-      video.play().catch(() => {});
-      statusNote.textContent = "يعمل الآن على العرض التجريبي (38 ثانية).";
-    });
-
-    document.getElementById("addSubBtn").addEventListener("click", () => {
-      const lastEnd = subtitles.at(-1)?.end ?? 0;
-      subtitles.push({ start: lastEnd, end: lastEnd + 3, text: "New subtitle line" });
-      renderSubList();
-    });
-
-    document.getElementById("exportSrtBtn").addEventListener("click", exportSrt);
-    document.getElementById("exportVideoBtn").addEventListener("click", exportBurnedVideo);
-    cancelExportBtn.addEventListener("click", () => exportAbortController?.cancel());
-    closeModalBtn.addEventListener("click", () => exportModal.classList.remove("active"));
-
-    swatches.forEach(btn => {
-      btn.addEventListener("click", () => {
-        textColorInput.value = btn.dataset.color;
-        applyStyleVars();
-      });
-    });
-
-    [fontSizeRange, opacityRange, bottomRange, textColorInput].forEach(el => {
-      el.addEventListener("input", applyStyleVars);
-    });
-    video.addEventListener("timeupdate", renderOverlay);
-
-    applyStyleVars();
-    renderSubList();
-    renderOverlay();
-  </script>
+    form.reset();
+    note.textContent = "Message sent.";
+  } catch (error) {
+    console.error(error);
+    note.textContent = "The message wasn’t sent. Please try again or use email.";
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
 </body>
 </html>
