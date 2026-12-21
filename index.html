@@ -149,7 +149,7 @@ footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;color
         <a href="https://github.com/yousefdalsydmhmd4-rgb/shams" target="_blank" class="contact-item"><span>GitHub</span><span>@shams</span></a>
         <a href="https://www.linkedin.com/in/youssef-mohammed-shams-eldeen-524b93390" target="_blank" class="contact-item"><span>LinkedIn</span><span>Connect →</span></a>
       </div>
-      <form id="form" method="POST">
+      <form id="form" action="https://formcarry.com/s/OqZzYBMaxNJ" method="POST">
         <input type="text" name="name" placeholder="Your Name" maxlength="100" required>
         <input type="email" name="email" placeholder="Your Email" maxlength="200" required>
         <textarea name="message" rows="4" placeholder="Your Message" maxlength="3000" required></textarea>
@@ -167,7 +167,6 @@ footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;color
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// Paste your config from Firebase console > Project settings > Your apps
 const firebaseConfig = {
   apiKey: "AIzaSyDxpS72V-nPMiS1a4G7tIT7v5uX0PGCk_g",
   authDomain: "shams-2a51b.firebaseapp.com",
@@ -188,15 +187,33 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault();
   button.disabled = true;
   note.textContent = "Sending…";
+
+  const name = form.elements.name.value.trim();
+  const email = form.elements.email.value.trim();
+  const message = form.elements.message.value.trim();
+
   try {
-    await addDoc(collection(db, "messages"), {
-      name: form.elements.name.value.trim(),
-      email: form.elements.email.value.trim(),
-      message: form.elements.message.value.trim(),
-      createdAt: serverTimestamp()
+    const response = await fetch(form.action, {
+      method: "POST",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ name, email, message })
     });
+
+    if (!response.ok) {
+      throw new Error("Formcarry request failed");
+    }
+    await addDoc(collection(db, "messages"), {
+      name,
+      email,
+      message,
+      createdAt: serverTimestamp()
+    }).catch((err) => console.error("Firestore backup error:", err));
+
     form.reset();
-    note.textContent = "Message sent.";
+    note.textContent = "Message sent successfully!";
   } catch (error) {
     console.error(error);
     note.textContent = "The message wasn’t sent. Please try again or use email.";
