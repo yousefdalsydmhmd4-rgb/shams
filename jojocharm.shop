@@ -71,7 +71,6 @@ html[dir="ltr"] .user-dropdown button { text-align:left; }
 .header-search button { height:44px; padding:0 24px; background:var(--ink); border:none; color:#fff; font-weight:bold; cursor:pointer; transition:.3s; font-size:17px; }
 .header-search button:hover { background: var(--accent); }
 
-/* ===== السلايدر (تم إصلاحه) ===== */
 .hero-slider { position: relative; width: 100%; max-width: 1400px; height: 480px; margin: 20px auto; overflow: hidden; background: var(--accent); border-radius: var(--radius); }
 .slider-track { display: flex; height: 100%; transition: transform 0.5s ease-in-out; flex-direction: row; direction: ltr; }
 .slide { min-width: 100%; width: 100%; flex-shrink: 0; height: 100%; position: relative; display: flex; align-items: center; justify-content: center; }
@@ -274,7 +273,6 @@ html[dir="ltr"] .back-to-top { left:auto; right:30px; }
 </style>
 </head>
 <body>
-  <!-- ===== شاشة تسجيل الدخول ===== -->
 <div id="loginScreen">
     <div class="login-box">
         <button class="close-btn" onclick="closeLogin()">✕</button>
@@ -295,7 +293,6 @@ html[dir="ltr"] .back-to-top { left:auto; right:30px; }
     </div>
 </div>
 
-<!-- ===== شاشة التسجيل ===== -->
 <div id="registerScreen">
     <div class="login-box">
         <button class="close-btn" onclick="closeRegister()">✕</button>
@@ -318,7 +315,6 @@ html[dir="ltr"] .back-to-top { left:auto; right:30px; }
     </div>
 </div>
 
-<!-- ===== إكمال البيانات ===== -->
 <div id="profileModal" class="privacy-modal">
     <div class="profile-box">
         <button class="close-btn" onclick="closeProfileModal()">✕</button>
@@ -332,7 +328,6 @@ html[dir="ltr"] .back-to-top { left:auto; right:30px; }
     </div>
 </div>
 
-<!-- ===== المحتوى الرئيسي ===== -->
 <div id="mainContent">
     <div class="overlay" id="overlay" onclick="toggleCart()"></div>
 
@@ -528,20 +523,16 @@ html[dir="ltr"] .back-to-top { left:auto; right:30px; }
     </footer>
 </div>
 <script>
-// ==========================================================
-// نظام تغيير اللغة (Language System)
-// ==========================================================
+
 let currentLang = localStorage.getItem('jojo_lang') || 'ar';
 
 function applyLanguage() {
     const isAr = currentLang === 'ar';
     
-    // تغيير اتجاه الصفحة والخط
     document.documentElement.lang = isAr ? 'ar' : 'en';
     document.documentElement.dir = isAr ? 'rtl' : 'ltr';
     document.body.style.fontFamily = isAr ? "'Cairo', sans-serif" : "'Segoe UI', Tahoma, sans-serif";
     
-    // تغيير النصوص
     document.querySelectorAll('[data-ar]').forEach(el => {
         const text = isAr ? el.getAttribute('data-ar') : el.getAttribute('data-en');
         if (text) {
@@ -553,18 +544,15 @@ function applyLanguage() {
         }
     });
 
-    // تغيير زرار اللغة
     const langBtn = document.getElementById('langToggleBtn');
     if (langBtn) {
         langBtn.innerHTML = isAr ? '🌐 English' : '🌐 العربية';
     }
     
-    // تنسيق اتجاه القوائم في حالة الإنجليزي
     document.querySelectorAll('.user-dropdown button, .checkout-box label, .login-box input, .profile-box input').forEach(el => {
         el.style.textAlign = isAr ? 'right' : 'left';
     });
 
-    // تحديث السلة والمنتجات
     if (typeof renderCart === 'function') renderCart();
     if (typeof displayProducts === 'function' && document.getElementById('productsContainer').children.length > 0) {
         const activeProducts = document.querySelectorAll('.product-card').length;
@@ -580,7 +568,6 @@ function applyLanguage() {
         }
     }
     
-    // إصلاح السلايدر بعد تغيير اللغة
     updateSlider();
 }
 
@@ -592,9 +579,7 @@ function toggleLanguage() {
     document.getElementById('userDropdown')?.classList.remove('show');
 }
 
-// ==========================================================
-// Firebase Configuration
-// ==========================================================
+
 const firebaseConfig = {
     apiKey: "AIzaSyCQRvW1ZMlos8rS7yi9KLCfz6Rii3wUDMw",
     authDomain: "jojo-a2b13.firebaseapp.com",
@@ -611,9 +596,7 @@ provider.setCustomParameters({ prompt: 'select_account' });
 provider.addScope('email');
 provider.addScope('profile');
 
-// ==========================================================
-// Products Data
-// ==========================================================
+
 const productsData = [
     { id: 1, name: "خاتم انيق بتصميم ثعبان ملتف بلون الذهبي للنساء", name_en: "Elegant Golden Snake Ring", price: 65, oldPrice: 85, discount: "23%", category: "Stainless Steel", sizes: ["واحدة"], image: "https://i.imgpeek.com/OesqkPf0JBn4" },
     { id: 2, name: "خاتم نسائي بتصميم فراشة مفرغة باللون الذهبي", name_en: "Women's Golden Butterfly Ring", price: 65, oldPrice: 85, discount: "23%", category: "Stainless Steel", sizes: ["واحدة"], image: "https://i.imgpeek.com/kzj3NA3UNOV6" },
@@ -637,18 +620,15 @@ const productsData = [
     { id: 20, name: "أسورة يد أنيقة", name_en: "Elegant Bracelet", price: 65, oldPrice: 85, discount: "23%", category: "Hair Accessories", sizes: ["واحدة"], image: "https://i.imgpeek.com/QTg5HdCff9D7" }
 ];
 
-// ===== المتغيرات =====
 let cart = JSON.parse(localStorage.getItem('cart')) || [];
 let currentCategory = 'all';
 let currentUser = null;
 let currentDetailProductId = null;
 let currentSlide = 0;
 
-// ===== السلايدر (تم إصلاحه ليشتغل مع RTL و LTR) =====
 function updateSlider() {
     const track = document.getElementById('sliderTrack');
     if(track) {
-        // بنحسب اتجاه الصفحة (RTL أو LTR) عشان الحركة تبقى صح
         const isRTL = document.documentElement.dir === 'rtl';
         const offset = isRTL ? currentSlide * 100 : -currentSlide * 100;
         track.style.transform = `translateX(${offset}%)`;
@@ -672,7 +652,6 @@ setInterval(() => {
     updateSlider(); 
 }, 4500);
 
-// ===== عرض المنتجات =====
 function displayProducts(productsToDisplay) {
     const container = document.getElementById('productsContainer');
     const spinner = document.getElementById('loadingSpinner');
@@ -744,7 +723,6 @@ function searchProducts() {
     document.getElementById('sectionTitle').innerHTML = `🔍 <span>${currentLang === 'ar' ? 'نتائج البحث' : 'Search Results'}</span>`;
 }
 
-// ===== تفاصيل المنتج =====
 function openProductDetails(productId) {
     const product = productsData.find(p => p.id === productId);
     if (!product) return;
@@ -797,7 +775,6 @@ function addToCartFromDetails() {
     }
 }
 
-// ===== السلة =====
 function toggleCart() {
     const sidebar = document.getElementById('cartSidebar');
     const overlay = document.getElementById('overlay');
@@ -888,7 +865,6 @@ function showNotification(message, type = '') {
     setTimeout(() => notif.classList.remove('show'), 3500);
 }
 
-// ===== الحساب =====
 function showLogin() {
     document.getElementById('registerScreen')?.classList.remove('show');
     document.getElementById('loginScreen')?.classList.add('show');
@@ -1020,7 +996,6 @@ function handleLogout() {
     }
 }
 
-// ===== مراقبة الحالة =====
 auth.onAuthStateChanged((user) => {
     const dropdownEmail = document.getElementById('dropdownEmail');
     const logoutBtn = document.getElementById('logoutBtn');
@@ -1046,7 +1021,6 @@ auth.onAuthStateChanged((user) => {
     updateCartIconCount();
 });
 
-// ===== البروفايل =====
 function openProfileModal(user) {
     document.getElementById('userDropdown')?.classList.remove('show');
     if (!user) { showLogin(); return; }
@@ -1078,7 +1052,6 @@ function saveUserProfile() {
     closeProfileModal();
 }
 
-// ===== الموقع =====
 function getLocation() {
     const isAr = currentLang === 'ar';
     if (!navigator.geolocation) { alert(isAr ? "المتصفح لا يدعم تحديد الموقع." : "Browser doesn't support geolocation."); return; }
@@ -1108,7 +1081,6 @@ function openMapPicker() {
     document.getElementById('clientLocation').focus();
 }
 
-// ===== الدفع =====
 function checkout() {
     const isAr = currentLang === 'ar';
     if (cart.length === 0) { showNotification(isAr ? '⚠️ عربتك فارغة!' : '⚠️ Your cart is empty!', 'error'); return; }
@@ -1135,7 +1107,6 @@ function closeCheckoutModal() {
     document.body.style.overflow = '';
 }
 
-// ===== إرسال الطلب إلى Formcarry =====
 function sendOrderToFormcarry() {
     const isAr = currentLang === 'ar';
     const name = document.getElementById('clientName').value.trim();
@@ -1197,9 +1168,8 @@ function sendOrderToFormcarry() {
     });
 }
 
-// ===== التهيئة =====
 document.addEventListener('DOMContentLoaded', function() {
-    applyLanguage(); // تطبيق اللغة عند فتح الموقع
+    applyLanguage();
     showAllProducts();
     updateCartIconCount();
     updateSlider();
